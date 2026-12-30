@@ -1,0 +1,5 @@
+knitr
+rmarkdown
+tidyverse
+palmerpenguins
+broom

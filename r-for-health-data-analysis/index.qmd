@@ -1,0 +1,48 @@
+---
+title: "R for Health Data Analysis"
+subtitle: "A free six-week self-study course for beginners"
+---
+
+[Presented by Saive Research Consult · Instructor: Samuel Akonona]{.meta}
+
+A free six-week course that teaches R from the ground up. Working with realistic health data, you will learn to import, clean, visualise and analyse data, test hypotheses and report your findings reproducibly. No prior coding experience is needed, and the skills apply in any field.
+
+::: {.callout-note}
+## Status
+The course is under development. Lessons are published as they are completed.
+:::
+
+## What You Will Learn
+
+By the end of the course you will be able to:
+
+- import, inspect and clean a dataset in R
+- summarise and reshape data with the tidyverse
+- draw clear, labelled graphs with ggplot2
+- choose and run common statistical tests, and interpret the results with care
+- write a reproducible report in Quarto
+- plan, analyse and present a small data project
+
+## Outline
+
+| Week | Topic |
+|:--|:--|
+| 0 | [Setup](00-setup.qmd): install R and RStudio |
+| 1 | [R basics](01-r-basics.qmd): variables, data types, importing data |
+| 2 | [The tidyverse](02-tidyverse.qmd): wrangling and cleaning data |
+| 3 | [Data visualisation with ggplot2](03-ggplot2.qmd) |
+| 4 | [From description to inference](04-inference.qmd): hypothesis tests and regression |
+| 5 | [Reproducible reports and AI-assisted coding](05-reproducible-reports-and-ai.qmd) |
+| 6 | [Capstone project](06-capstone.qmd) |
+
+## How to Use This Course
+
+Work through one lesson a week. Type the code yourself rather than pasting it, attempt each exercise before opening its solution, and keep your work in one RStudio project. Printable [handouts](handouts/index.qmd) summarise the main ideas on a page each.
+
+## Data
+
+All data in the course are synthetic. They were generated for teaching and describe no real people. The [data dictionary](data/data_dictionary.md) lists every variable. Some early examples use datasets that ship with R or with a package, and the lesson says where each comes from.
+
+## Licence and Citation
+
+Code is released under the MIT Licence. Text, figures and handouts are released under CC BY 4.0, so you may reuse them with attribution. To cite the course: Akonona, S. (2026). *R for Health Data Analysis*. Saive Research Consult. https://akonona-samuel.github.io/r-for-health-data-analysis

@@ -1,0 +1,41 @@
+---
+title: "Week 5: Reproducible Reports and AI-Assisted Coding"
+subtitle: "Quarto reports, and using AI coding tools while checking their output."
+---
+
+::: {.callout-note}
+## Status
+This lesson is in development.
+:::
+
+## Learning Objectives
+
+*To be written.*
+
+## Before You Start
+
+*Packages, data and estimated time.*
+
+## Lesson
+
+*To be written.*
+
+## Worked Example
+
+*To be written.*
+
+## Exercises
+
+*Exercises are numbered and each has a collapsible solution.*
+
+## Common Errors and Fixes
+
+*To be written.*
+
+## Key Points
+
+*To be written.*
+
+## Further Reading
+
+*Open-access links only.*

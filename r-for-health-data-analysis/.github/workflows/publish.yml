@@ -1,0 +1,58 @@
+name: Build and publish course
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install R packages
+        run: |
+          Rscript -e 'pkgs <- trimws(readLines("packages.txt")); pkgs <- pkgs[nzchar(pkgs) & !startsWith(pkgs, "#")]; missing <- setdiff(pkgs, rownames(installed.packages())); if (length(missing)) install.packages(missing); stopifnot(all(pkgs %in% rownames(installed.packages())))'
+
+      - name: Generate synthetic data (if a generator is present)
+        run: |
+          if grep -q "write" data/generate_data.R; then Rscript data/generate_data.R; fi
+
+      - name: Render course (fails if any code errors)
+        run: quarto render
+
+      - name: Record R and package versions
+        run: |
+          Rscript -e 'pkgs <- trimws(readLines("packages.txt")); pkgs <- pkgs[nzchar(pkgs) & !startsWith(pkgs, "#")]; cat(R.version.string, "\n"); for (p in pkgs) cat(p, as.character(packageVersion(p)), "\n")'
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

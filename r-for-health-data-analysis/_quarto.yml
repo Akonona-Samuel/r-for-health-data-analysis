@@ -1,0 +1,75 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "handouts/*.qmd"
+    - data/data_dictionary.md
+  resources:
+    - data/*.csv
+    - data/generate_data.R
+
+website:
+  title: "R for Health Data Analysis"
+  site-url: https://akonona-samuel.github.io/r-for-health-data-analysis
+  description: "A free six-week self-study course for beginners: R, the tidyverse, ggplot2, statistical inference and reproducible reports with health data."
+  repo-url: https://github.com/Akonona-Samuel/r-for-health-data-analysis
+  navbar:
+    left:
+      - text: "Course"
+        href: index.qmd
+      - text: "Handouts"
+        href: handouts/index.qmd
+    right:
+      - text: "Portfolio"
+        href: https://akonona-samuel.github.io/Akonona-Samuel/
+      - icon: github
+        href: https://github.com/Akonona-Samuel/r-for-health-data-analysis
+  sidebar:
+    style: docked
+    search: true
+    contents:
+      - index.qmd
+      - section: "Lessons"
+        contents:
+          - 00-setup.qmd
+          - 01-r-basics.qmd
+          - 02-tidyverse.qmd
+          - 03-ggplot2.qmd
+          - 04-inference.qmd
+          - 05-reproducible-reports-and-ai.qmd
+          - 06-capstone.qmd
+      - section: "Handouts"
+        contents:
+          - handouts/index.qmd
+          - handouts/01-rstudio-orientation.qmd
+          - handouts/02-r-syntax-and-data-types.qmd
+          - handouts/03-dplyr-verbs.qmd
+          - handouts/04-ggplot2-recipe.qmd
+          - handouts/05-which-test.qmd
+          - handouts/06-quarto-report-template.qmd
+          - handouts/07-capstone-rubric-and-template.qmd
+      - section: "Data"
+        contents:
+          - data/data_dictionary.md
+  page-footer:
+    left: "Presented by Saive Research Consult · Instructor: Samuel Akonona"
+    right: "Text CC BY 4.0 · Code MIT"
+  page-navigation: true
+
+format:
+  html:
+    theme:
+      light: [flatly, custom-light.scss]
+      dark: [darkly, custom-dark.scss]
+    toc: true
+    toc-title: "On This Page"
+    smooth-scroll: true
+    code-copy: true
+    code-overflow: wrap
+    lang: en-GB
+
+execute:
+  echo: true
+  warning: false
+  message: false

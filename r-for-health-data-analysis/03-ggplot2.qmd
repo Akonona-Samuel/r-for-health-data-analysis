@@ -1,0 +1,41 @@
+---
+title: "Week 3: Data Visualisation with ggplot2"
+subtitle: "Bar charts, histograms, scatter plots, line charts and boxplots."
+---
+
+::: {.callout-note}
+## Status
+This lesson is in development.
+:::
+
+## Learning Objectives
+
+*To be written.*
+
+## Before You Start
+
+*Packages, data and estimated time.*
+
+## Lesson
+
+*To be written.*
+
+## Worked Example
+
+*To be written.*
+
+## Exercises
+
+*Exercises are numbered and each has a collapsible solution.*
+
+## Common Errors and Fixes
+
+*To be written.*
+
+## Key Points
+
+*To be written.*
+
+## Further Reading
+
+*Open-access links only.*

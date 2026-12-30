@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this course, please cite it as below."
+title: "R for Health Data Analysis"
+type: software
+authors:
+  - family-names: Akonona
+    given-names: Samuel
+    orcid: "https://orcid.org/0009-0001-7171-6650"
+repository-code: "https://github.com/Akonona-Samuel/r-for-health-data-analysis"
+url: "https://akonona-samuel.github.io/r-for-health-data-analysis"
+license: MIT
