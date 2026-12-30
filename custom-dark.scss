@@ -61,3 +61,33 @@ table {
     td:nth-child(4)::before { content: "Your work  "; white-space: pre; }
   }
 }
+
+/* Keep the reference sheets compact when printed from a browser. */
+@media print {
+  body:has(.quick-reference) {
+    .quarto-title-breadcrumbs, .page-navigation, .nav-footer,
+    #quarto-header, #quarto-sidebar, #quarto-margin-sidebar, footer { display: none !important; }
+    #quarto-content, main.content { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    #title-block-header { margin: 0 0 8pt !important; }
+    h1.title { font-size: 18pt !important; margin: 0 0 3pt; }
+    .subtitle { font-size: 11pt !important; margin: 0; }
+    .quick-reference {
+      font-size: 11pt; line-height: 1.25;
+      h2 { font-size: 13pt; margin: 8pt 0 4pt; padding: 0; }
+      p, ol, ul, table { margin: 0 0 5pt; }
+      table { font-size: 10.5pt; }
+      th, td { padding: 3pt; }
+      a { color: inherit; }
+      code { font-size: 9pt; }
+    }
+  }
+}
+
+@media screen and (max-width: 575.98px) {
+  main .quick-reference td, main .quick-reference th,
+  main :is(td, p, li) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  main .quick-reference td, main .quick-reference th { padding: .35rem .25rem; }
+}

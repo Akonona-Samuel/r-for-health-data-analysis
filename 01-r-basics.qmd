@@ -1,41 +1,313 @@
 ---
-title: "Week 1: R Basics"
-subtitle: "Variables, data types, vectors, and importing a first dataset."
+title: "Week 1 — R basics"
+subtitle: "Write your first R script and use the adult survey to distinguish a recorded zero from a missing measurement."
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Save a script and run it in a new R session.
+- Create numeric, character and logical values and check their types.
+- Select values from a vector by position or by a condition.
+- Import a CSV file and check its dimensions, column names and contents.
+- Report a percentage and explain which observations you included.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow 45 minutes for Session A and 60 minutes for Session B, including the exercises.
+
+**Files.** Open the project you created in [Week 0](00-setup.qmd). Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in the `data` folder. Keep the [data dictionary](data/data_dictionary.md) to hand. You need only the functions supplied with R this week.
+
+**Question for the week.** An adult reports zero minutes of moderate or vigorous physical activity. Another leaves the question blank. If you want to find the percentage of adults who reported zero minutes, which of these two records should you count?
 
 ## Lesson
 
-*To be written.*
+### Session A — Working with values
 
-## Worked Example
+#### Find your way around RStudio
 
-*To be written.*
+Choose **File → New File → R Script**. Save the file as `week-01.R` in your project folder. A script is a text file containing commands that you can run again. The [RStudio orientation handout](handouts/01-rstudio-orientation.qmd) summarises the main parts of the screen.
+
+| Pane | What to do there |
+|:--|:--|
+| Source | Write and save the commands in your script. |
+| Console | Read results and error messages. |
+| Environment | Check which objects you have created in the current session. |
+| Files, Plots and Help | Find the CSV file, inspect charts and look up commands. |
+
+A pane is a section of the RStudio window. Its position may vary. To run a line from the Source pane, place the cursor on it and press **Ctrl+Enter** on Windows or Linux, or **Command+Return** on a Mac. You can also select several lines and click **Run**.
+
+#### Calculate a weekly total
+
+An adult walked for 20 minutes on each of three days and for 15 minutes on a fourth day. Predict the total, then run the calculation.
+
+```{r}
+#| label: w1-total
+# Minutes walked over four days
+20 * 3 + 15
+```
+
+R multiplies before it adds. The total is 75 minutes. The line beginning with `#` is a **comment**. R ignores it when running the script. Use comments to record the question or explain a decision.
+
+Save the result under a name. The assignment arrow `<-` tells R to store the value on its right under the name on its left.
+
+```{r}
+#| label: w1-store
+minutes_week <- 20 * 3 + 15
+minutes_week
+minutes_week / 60
+```
+
+Look for `minutes_week` in the Environment pane. You have created an **object**, a value or collection of values stored under a name. Dividing by 60 gives 1.25 hours. The stored value is still 75. To keep both results, assign the second one to `hours_week`.
+
+```{r}
+#| label: w1-hours
+hours_week <- minutes_week / 60
+hours_week
+```
+
+R distinguishes capital and lower-case letters. Use names such as `minutes_week` so the meaning and unit are clear.
+
+#### Recognise three types of value
+
+```{r}
+#| label: w1-types
+unit <- "minutes"
+over_hour <- minutes_week > 60
+class(minutes_week)
+class(unit)
+class(over_hour)
+over_hour
+```
+
+A **function** is a named operation. You supply its inputs, called arguments, inside parentheses. Here `class()` tells you how R treats each object.
+
+- A **numeric** value, such as `75`, can be used in arithmetic.
+- A **character** value is text. Quotation marks make `"75"` text as well.
+- A **logical** value is `TRUE` or `FALSE`. The comparison above returns `TRUE` because 75 exceeds 60.
+
+Use `==` to test equality and `<-` to save a result. The [syntax and data types handout](handouts/02-r-syntax-and-data-types.qmd) lists the comparison signs.
+
+#### Work with several values
+
+A **vector** holds a sequence of values. The vectors here each contain one type of value. The function `c()` combines the values you supply. These are the first five weekly activity times in the survey.
+
+```{r}
+#| label: w1-vector
+minutes <- c(137, 89, 0, 160, 108)
+length(minutes)
+sum(minutes)
+mean(minutes)
+```
+
+There are five values. Their sum is 494 minutes. The mean, or arithmetic average, is 494 divided by 5. The third person reported zero minutes, so that person contributes to the count of five.
+
+Square brackets select values. R counts positions from 1. A colon between two whole numbers gives a sequence that includes both ends.
+
+```{r}
+#| label: w1-select
+minutes[3]
+minutes[c(1, 4)]
+minutes[2:4]
+minutes >= 100
+minutes[minutes >= 100]
+```
+
+The comparison produces one logical value for each person. Inside the brackets, it keeps the three values that meet the condition. Try changing `>= 100` to `> 108`. Predict whether 108 will remain.
+
+Save the script and attempt Exercises 1.1 and 1.2 before Session B.
+
+### Session B — Working with a table
+
+#### Read the survey
+
+A **data frame** is a table in R. In this survey, each row is one observation, an adult at one visit. Each column is a variable, such as age or height. The first line of the comma-separated values (CSV) file gives the column names.
+
+```{r}
+#| label: w1-import
+survey <- read.csv("data/adult_survey.csv")
+dim(survey)
+names(survey)
+```
+
+The first number from `dim()` is the number of rows, 600. The second is the number of columns, 14. Use `names()` to check the exact spelling of a column before using it.
+
+#### Inspect a few records
+
+In `survey[rows, columns]`, the comma separates the two selections. Leave a position empty to keep every row or every column on that side of the comma.
+
+```{r}
+#| label: w1-preview
+checks <- survey[, c("id", "age", "activity_min_week")]
+head(checks, 5)
+tail(checks, 2)
+```
+
+The first five activity values match the vector from Session A. The function `head()` starts at the top of a table and `tail()` starts from the end. Use a small preview to check what a row represents.
+
+```{r}
+#| label: w1-structure
+str(checks)
+summary(survey$age)
+```
+
+The structure shown by `str()` includes the column types. The abbreviation `int` means integer, a whole number. Although `id` contains integers, it is a label. Averaging it would tell us nothing about the adults.
+
+The dollar sign in `survey$age` extracts one column as a vector. The youngest adult was 21 and the oldest was 65. The median was 42 years. With 600 adults, R takes the mean of the two middle ages after sorting them. The lower and upper quartiles, labelled `1st Qu.` and `3rd Qu.`, mark the boundaries of the middle half of the ages.
+
+#### Check for missing measurements
+
+```{r}
+#| label: w1-missing
+activity <- survey$activity_min_week
+mean(activity)
+sum(is.na(activity))
+mean(activity, na.rm = TRUE)
+```
+
+The first mean returns `NA`, R’s marker for a missing value. The function `is.na()` checks each entry. When `sum()` adds logical values, it counts each `TRUE` as 1 and each `FALSE` as 0. Here it counts 30 missing entries.
+
+The argument `na.rm = TRUE` tells `mean()` to leave missing values out of this calculation. It leaves the original data unchanged. The 570 recorded values, including zeros, average about 157.3 minutes per week.
+
+## Worked example
+
+### What percentage of respondents reported zero minutes?
+
+Use the `activity` vector you extracted in Session B. The activity question covers moderate or vigorous activity. Someone who reported zero minutes may still have done lighter activities.
+
+```{r}
+#| label: w1-denominator
+recorded <- sum(!is.na(activity))
+zero_minutes <- sum(activity == 0, na.rm = TRUE)
+recorded
+zero_minutes
+round(100 * zero_minutes / recorded, 1)
+```
+
+The symbol `!` reverses a logical result. Here `!is.na(activity)` identifies recorded values. The function `round()` uses its second argument to set the number of decimal places.
+
+**Of the 570 adults who answered the question, 53 (9.3%) reported zero minutes of moderate or vigorous activity during the week.** Another 30 adults had no recorded answer.
+
+The **denominator** is the number you divide by. Dividing by 600 would give the percentage of the full sample who recorded zero. Our question concerns only those who answered, so the denominator is 570.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+### Exercise 1.1 — A change in walking time
 
-## Common Errors and Fixes
+An adult walked for 25 minutes on each of four days. Store the total in minutes and convert it to hours. How would the total change if the adult took one extra 20-minute walk?
 
-*To be written.*
+::: {.callout-tip collapse="true" title="Solution"}
 
-## Key Points
+```{r}
+#| label: w1-ex1
+walk_minutes <- 25 * 4
+walk_minutes
+walk_minutes / 60
+(walk_minutes + 20) / 60
+```
 
-*To be written.*
+The original total is 100 minutes, about 1.67 hours. The extra walk brings the total to 120 minutes, or 2 hours. The parentheses ensure that R adds the walk before converting the total to hours.
 
-## Further Reading
+:::
 
-*Open-access links only.*
+### Exercise 1.2 — Include the boundary
+
+Create a vector using the ages 19, 22, 18, 24, 21, 20, 23, 19, 25 and 20. Find its length and mean. Extract the fourth and seventh entries, then keep everyone aged 22 or above. These practice ages are separate from the survey.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w1-ex2
+ages <- c(19, 22, 18, 24, 21, 20, 23, 19, 25, 20)
+length(ages)
+mean(ages)
+ages[c(4, 7)]
+older_ages <- ages[ages >= 22]
+older_ages
+```
+
+The ten ages average 21.1 years. The fourth and seventh entries are 24 and 23. The selected ages are 22, 24, 23 and 25. Using `> 22` would exclude the first qualifying age.
+
+:::
+
+### Exercise 1.3 — Check the import
+
+Read the survey again. Show the number of rows and columns. Display only the row number, age and weight for the first three adults. What unit is used for weight?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w1-ex3
+survey <- read.csv("data/adult_survey.csv")
+dim(survey)
+survey[1:3, c("id", "age", "weight_kg")]
+```
+
+The full table has 600 rows and 14 columns. The three weights are 107.1, 79.4 and 67.4 kilograms. The dictionary confirms the unit.
+
+:::
+
+### Exercise 1.4 — Find a missing result
+
+Inspect the haemoglobin measurement in row 5. Count the missing results in the whole column, then calculate the mean of the recorded concentrations. Report the number of measurements and the unit.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w1-ex4
+hb <- survey$hb_g_dl
+hb[5]
+sum(is.na(hb))
+sum(!is.na(hb))
+round(mean(hb, na.rm = TRUE), 2)
+```
+
+Row 5 has a missing result. There are 30 missing values. The mean of the 570 recorded concentrations is 13.61 grams per decilitre (g/dL).
+
+:::
+
+### Exercise 1.5 — Save a survey summary
+
+How many adults were aged 60 or above? What percentage of adults with a recorded age does this represent? Add the calculation and a one-sentence interpretation to your script. Save it, reopen the project and run the script from the first line.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w1-ex5
+age_years <- survey$age
+known_ages <- sum(!is.na(age_years))
+age_60_plus <- sum(age_years >= 60, na.rm = TRUE)
+known_ages
+age_60_plus
+round(100 * age_60_plus / known_ages, 1)
+# Of the 600 adults with a recorded age, 92 (15.3%) were aged 60 or above.
+```
+
+All 600 ages are available. The same survey therefore has different denominators for age and activity.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| R cannot open the CSV file. | Open the project and run `file.exists("data/adult_survey.csv")`. If it returns `FALSE`, revisit [Week 0](00-setup.qmd). |
+| R reports `object 'survey' not found`. | Run the import line before using the table. Check capital letters. |
+| A column returns `NULL`. | Check `names(survey)`. A mistyped column name can return `NULL`, which means that no object was returned. |
+| A mean returns `NA`. | Count missing values first. Decide whether the question concerns recorded values, then set the argument accordingly. |
+| R shows a `+` prompt. | Press Esc. Check for an unfinished quotation or an unclosed bracket. |
+
+## Key points
+
+- Save commands in a script and run them in order.
+- Use `<-` to assign a value and `==` to compare values.
+- Select vector entries with brackets and a data frame column with `$`.
+- Check dimensions, names and a few records after importing a file.
+- Distinguish missing measurements from zero and state the denominator.
+
+## Further reading
+
+- [RStudio User Guide, Pane Layout](https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html) explains where to find the main tools.
+- [R for Data Science, chapter 2](https://r4ds.hadley.nz/workflow-basics.html) gives more practice with calculations and assignment.
+- [An Introduction to R, sections 2.1, 2.5 and 2.7](https://cran.r-project.org/doc/manuals/r-release/R-intro.html) covers vectors, missing values and indexing.

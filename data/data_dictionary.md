@@ -70,7 +70,3 @@ The simulated trial randomly assigned **150 adults** to three groups of 50. Each
 The control group receives no study education. Both education groups receive the same initial guidance. Only the third group receives regular follow-up.
 
 For each adult, subtract the baseline value from the endline value. A negative change means the measurement fell. For example, the first row records 76.7 kg at baseline and 74.3 kg at week 12, a change of −2.4 kg. Keep the two measurements on the same row when calculating changes.
-
-## How the files were created
-
-The [R generator](generate_data.R){download="generate_data.R"} uses fixed starting values for its random draws so the datasets can be reproduced. The CSV files are ready to use. All patterns are for teaching and cannot establish the effects of an intervention in a real population.

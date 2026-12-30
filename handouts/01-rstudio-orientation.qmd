@@ -1,5 +1,47 @@
 ---
-title: "RStudio Orientation"
+title: "RStudio orientation"
+subtitle: "Week 1 reference for R for Health Data Analysis"
+toc: false
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Start a study session
+
+1. Open the `.Rproj` file in your course folder. Find the `data` folder in **Files**.
+2. Open your saved script or choose **File → New File → R Script**.
+3. Save the script in the project folder as `week-01.R`. Run the lines in order.
+
+## Find the right pane
+
+| Pane or tab | Use it to |
+|:--|:--|
+| Source | Write comments and commands. Save your script here. |
+| Console | Read the result or error. The `>` prompt means R is ready. |
+| Environment | Find objects created in this session, such as `survey`. |
+| Files | Check the folder and the exact name of a data file. |
+| Plots | View the charts you create from Week 3 onwards. |
+| Help | Look up a function. For example, enter `?mean` in the Console. |
+
+## Useful shortcuts
+
+| Action | Windows or Linux | Mac |
+|:--|:--|:--|
+| Run a line or selection | Ctrl+Enter | Command+Return |
+| Save your script | Ctrl+S | Command+S |
+| Cancel an unfinished command | Esc | Esc |
+
+## Check the project folder
+
+Run `getwd()` to see where R is looking. Run `file.exists("data/adult_survey.csv")` to check the file.
+
+- **TRUE** means R found the file. You can now import it.
+- **FALSE** means you should check the project, the folder name and the filename. Check whether the browser added a number to a second download.
+
+## Before you finish
+
+Save the script. Reopen the project and run the script from the first line. If an object is missing, look for the line that should create it.
+
+[Week 1 lesson](../01-r-basics.qmd) and [RStudio keyboard shortcuts](https://docs.posit.co/ide/user/ide/reference/shortcuts.html)
+
+:::

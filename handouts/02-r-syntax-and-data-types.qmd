@@ -1,5 +1,46 @@
 ---
-title: "R Syntax and Data Types"
+title: "R syntax and data types"
+subtitle: "Week 1 reference for R for Health Data Analysis"
+toc: false
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Read a line of R
+
+Syntax is the set of rules for writing commands. Start with `minutes <- c(20, 0, 40, NA)`. The arrow stores four values under one name. A zero records an answer. The last value is missing.
+
+| Expression | What it does | Result |
+|:--|:--|:--|
+| `minutes[1]` | Selects the first value | `20` |
+| `minutes[2:3]` | Selects positions 2 and 3 | `0 40` |
+| `length(minutes)` | Counts all positions | `4` |
+| `sum(is.na(minutes))` | Counts missing values | `1` |
+| `sum(!is.na(minutes))` | Counts recorded values | `3` |
+| `mean(minutes, na.rm = TRUE)` | Averages recorded values | `20` |
+
+## Recognise the type
+
+| Example | Type | How to read it |
+|:--|:--|:--|
+| `20` | Numeric | A number for calculations |
+| `"20"` | Character | Two digits stored as text |
+| `20 > 10` | Logical | A comparison that returns `TRUE` |
+
+Use `class()` to check an object. Use `==` for equality, `!=` for inequality and `>=` for “at least”. Start a comment with `#`.
+
+## Inspect a survey
+
+First run `survey <- read.csv("data/adult_survey.csv")` from the project folder.
+
+| Question | Command |
+|:--|:--|
+| How many rows and columns are there? | `dim(survey)` |
+| What are the column names? | `names(survey)` |
+| Which types did R assign? | `str(survey)` |
+| What are the first five ages? | `head(survey$age, 5)` |
+| What is in the first three rows of two columns? | `survey[1:3, c("id", "age")]` |
+
+Before reporting a mean or percentage, count the available measurements and check the units in the [data dictionary](../data/data_dictionary.md).
+
+:::
