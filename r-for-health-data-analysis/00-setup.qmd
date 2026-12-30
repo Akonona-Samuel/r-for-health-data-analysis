@@ -1,41 +1,120 @@
 ---
-title: "Week 0: Setup"
-subtitle: "Install R and RStudio and get ready for the course."
+title: "Week 0 — Setup"
+subtitle: "Install R and RStudio, organise the course files and check that R can read them."
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+Allow about **30 to 45 minutes**, plus download time. You need a computer, an internet connection and permission to install software. If you already use RStudio, start with step 2.
 
-## Learning Objectives
+## 1. Install R, then RStudio
 
-*To be written.*
+**R** runs your calculations. **RStudio Desktop** is the program you will use to write, save and run R commands. Install them in this order.
 
-## Before You Start
+1. Download R from the Comprehensive R Archive Network (CRAN). Choose the instructions for your computer below.
+2. Install the free, open-source version of [RStudio Desktop](https://docs.posit.co/ide/user/download.html) for your operating system.
+3. Open RStudio. Find the **Console**, the pane where R displays results. When you see the `>` prompt, R is ready for a command.
 
-*Packages, data and estimated time.*
+| Computer | How to install R |
+|:--|:--|
+| Windows | Download the current [Windows installer](https://cran.r-project.org/bin/windows/base/). Open it and follow the prompts. |
+| Mac | In the Apple menu, select **About This Mac**. Choose the [macOS installer](https://cran.r-project.org/bin/macosx/) for your chip and macOS version. Open the downloaded package. |
+| Linux | Select your distribution on the [Linux page](https://cran.r-project.org/bin/linux/) and follow its installation instructions. |
 
-## Lesson
+Type the following in the Console and press Enter. Leave out the `>` prompt.
 
-*To be written.*
+```{r}
+#| label: setup-calculation
+2 + 3
+```
 
-## Worked Example
+The answer is `5`. The `[1]` at the start of the output marks the position of the first result on that line.
 
-*To be written.*
+## 2. Create a project
 
-## Exercises
+An RStudio **project** keeps related files in one folder. When you open the project, R starts looking for files in that folder. This starting point is called the **working directory**.
 
-*Exercises are numbered and each has a collapsible solution.*
+1. Select **File → New Project → New Directory → New Project**.
+2. Enter `health-analysis` as the directory name. Choose a location you can find again, such as Documents, and select **Create Project**.
+3. In the **Files** pane, choose **New Folder**. Name it `data` in lower case.
 
-## Common Errors and Fixes
+If you already have the course files in an extracted folder, choose **File → New Project → Existing Directory** instead. Select the folder that contains `data`. Continue to step 4 if both data files are already there.
 
-*To be written.*
+To return to your work later, open the file ending in `.Rproj`. Run this command to see your working directory.
 
-## Key Points
+```{r}
+#| label: setup-location
+#| output: false
+getwd()
+```
 
-*To be written.*
+The exact path depends on your computer. It should end with your project folder name. You can now refer to files by their location within the project.
 
-## Further Reading
+## 3. Save the two datasets
 
-*Open-access links only.*
+A **CSV file** stores a table as text, with commas separating the columns. Download both files and move them from Downloads into your project's `data` folder. Keep the filenames exactly as shown.
+
+- [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} contains one visit per adult.
+- [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"} contains two visits per adult, recorded on the same row.
+
+If a file opens as text in your browser, right-click its link and choose **Save link as**. On a Mac, you can also use Control-click. Keep the `.csv` ending. The [data dictionary](data/data_dictionary.md) explains each column and its units.
+
+## 4. Install the course packages
+
+A **package** adds tools or datasets to R. Run the following command once in the Console. Copy the entire line, including the quotation marks. The first installation may take several minutes.
+
+```r
+install.packages(c("tidyverse", "palmerpenguins", "broom", "knitr", "rmarkdown"))
+```
+
+If R asks you to choose a CRAN mirror, select a download server near you. If it asks to create a personal library, you can accept. This is a folder where R stores your packages.
+
+The `tidyverse` provides tools for working with tables and charts. The other packages provide practice data, organise statistical results and help create reports. In Week 5 you will use [Quarto](https://quarto.org/docs/get-started/hello/rstudio.html) to combine text, code and results in one document.
+
+Load the tidyverse for the current session.
+
+```{r}
+#| label: setup-load
+library(tidyverse)
+```
+
+You may see a list of packages and messages about functions with the same name. If the prompt returns without an error, the package has loaded. Each time you reopen RStudio, load the packages you need for that session.
+
+## 5. Save and run a check
+
+Select **File → New File → R Script**. A script saves the commands you want to run again. Save it as `setup_check.R` in the project folder alongside the `.Rproj` file.
+
+Type these two lines in the script. Select both and click **Run**. The keyboard shortcut is **Ctrl+Enter** on Windows or Linux and **Command+Return** on a Mac.
+
+```{r}
+#| label: setup-files
+file.exists("data/adult_survey.csv")
+file.exists("data/diet_intervention.csv")
+```
+
+Each line should return `TRUE`. The path starts with `data/` because R starts from the project folder. If either line returns `FALSE`, check the filenames before continuing.
+
+Add the following lines to your script and run them. The command `read.csv()` reads a table and `dim()` reports its number of rows followed by its number of columns.
+
+```{r}
+#| label: setup-dimensions
+dim(read.csv("data/adult_survey.csv"))
+dim(read.csv("data/diet_intervention.csv"))
+```
+
+You should see **600 rows and 14 columns** for the survey and **150 rows and 6 columns** for the intervention. The intervention has 150 rows because both visits are recorded together for each adult.
+
+## Troubleshooting
+
+| What you see | What to try |
+|:--|:--|
+| RStudio cannot find R | Close RStudio. Confirm that you installed R for your operating system, then reopen RStudio. |
+| The Console shows `+` instead of `>` | Press Esc. Check for a missing closing quote or bracket and run the complete command again. |
+| `there is no package called` | Check the spelling. Repeat the installation in step 4 and look for the first error message. |
+| R cannot reach the package server | Check your connection and try another CRAN mirror. On a managed computer, ask whether package downloads are allowed. |
+| A file check returns `FALSE` | Run `getwd()`. Open your project again. Check for a second `data` folder, a duplicate filename such as `adult_survey (1).csv` or an extra `.txt` ending. |
+| The table has only one column | Download the CSV again. Move it directly into `data` without opening and resaving it in a spreadsheet. |
+
+## Ready for Week 1
+
+Save the script. Close RStudio and reopen the project using its `.Rproj` file. If asked whether to save the workspace, choose **Don't Save**. This leaves the saved script in the folder and discards temporary objects in memory. Run it again. When both files are found and both sets of dimensions match, continue to [Week 1](01-r-basics.qmd).
+
+For more help, see Posit's guides to [RStudio projects](https://docs.posit.co/ide/user/ide/guide/code/projects.html) and [running code](https://docs.posit.co/ide/user/ide/guide/code/execution.html).

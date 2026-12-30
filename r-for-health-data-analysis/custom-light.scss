@@ -44,3 +44,21 @@ table {
     display: none;
   }
 }
+
+/* Keep a whole week or a variable visible on narrow screens. */
+@media (max-width: 575.98px) {
+  .course-outline, .course-variables {
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden;
+            clip-path: inset(50%); white-space: nowrap; }
+    tr { padding: .7rem 0; border-bottom: 1px solid var(--bs-border-color); }
+    td { border: 0; padding: .18rem 0; overflow-wrap: anywhere; }
+    td:first-child { font-weight: 600; font-size: 1.08em; }
+    td::before { font-weight: 600; }
+  }
+  .course-outline {
+    td:nth-child(2)::before { content: "Session A  "; white-space: pre; }
+    td:nth-child(3)::before { content: "Session B  "; white-space: pre; }
+    td:nth-child(4)::before { content: "Your work  "; white-space: pre; }
+  }
+}

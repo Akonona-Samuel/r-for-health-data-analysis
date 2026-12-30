@@ -3,46 +3,54 @@ title: "R for Health Data Analysis"
 subtitle: "A free six-week self-study course for beginners"
 ---
 
-[Presented by Saive Research Consult · Instructor: Samuel Akonona]{.meta}
+[Presented by Saive Research Consult. Taught by Samuel Akonona.]{.meta}
 
-A free six-week course that teaches R from the ground up. Working with realistic health data, you will learn to import, clean, visualise and analyse data, test hypotheses and report your findings reproducibly. No prior coding experience is needed, and the skills apply in any field.
+How does blood pressure vary with age? How much did weight change over 12 weeks, and did the change differ between groups? You will use R to investigate questions like these with two simulated health datasets. You need basic computer skills and no previous experience of programming.
 
 ::: {.callout-note}
-## Status
-The course is under development. Lessons are published as they are completed.
+## Course in development
+The setup guide and both datasets are ready. The weekly lessons and handouts are in preparation.
 :::
 
-## What You Will Learn
+## What you will learn
 
-By the end of the course you will be able to:
-
-- import, inspect and clean a dataset in R
-- summarise and reshape data with the tidyverse
-- draw clear, labelled graphs with ggplot2
-- choose and run common statistical tests, and interpret the results with care
-- write a reproducible report in Quarto
-- plan, analyse and present a small data project
+- Import a data file, check its contents and identify missing measurements.
+- Clean data and summarise results for different groups.
+- Choose a chart for a question and explain what the chart shows.
+- Compare groups and describe relationships, including uncertainty in the results.
+- Write a report that someone else can reproduce by running your code.
 
 ## Outline
 
-| Week | Topic |
-|:--|:--|
-| 0 | [Setup](00-setup.qmd): install R and RStudio |
-| 1 | [R basics](01-r-basics.qmd): variables, data types, importing data |
-| 2 | [The tidyverse](02-tidyverse.qmd): wrangling and cleaning data |
-| 3 | [Data visualisation with ggplot2](03-ggplot2.qmd) |
-| 4 | [From description to inference](04-inference.qmd): hypothesis tests and regression |
-| 5 | [Reproducible reports and AI-assisted coding](05-reproducible-reports-and-ai.qmd) |
-| 6 | [Capstone project](06-capstone.qmd) |
+Start with [Week 0](00-setup.qmd) to install the software and check your files. Each of the six weeks then has two study sessions. Plan a separate sitting for each session. The final column shows what to keep from your work.
 
-## How to Use This Course
+::: {.course-outline}
 
-Work through one lesson a week. Type the code yourself rather than pasting it, attempt each exercise before opening its solution, and keep your work in one RStudio project. Printable [handouts](handouts/index.qmd) summarise the main ideas on a page each.
+| Week | Session A | Session B | Your work |
+|:--|:--|:--|:--|
+| [1. R basics](01-r-basics.qmd) | Explore RStudio, store values and combine values into vectors. | Import the survey, inspect rows and columns, and find missing values. | A saved R script describing the survey. |
+| [2. The tidyverse](02-tidyverse.qmd) | Select, filter, recode and calculate health indicators. | Summarise groups, sort results and join a small reference table. | Mini-project 1. A summary table with a short interpretation. |
+| [3. Visualisation](03-ggplot2.qmd) | Use bar charts, histograms, boxplots and scatter plots. | Plot change over time, compare groups in separate panels and save labelled figures. | Mini-project 2. Two charts that answer one question. |
+| [4. Inference](04-inference.qmd) | Describe variation and compare two or more groups. | Examine associations and interpret regression results. | A short analysis reporting an estimate and its uncertainty. |
+| [5. Reproducible reports](05-reproducible-reports-and-ai.qmd) | Combine text, code and results in a Quarto report. | Check AI-generated code and draft the final project. | A draft report with a question, a table and figures. |
+| [6. Capstone](06-capstone.qmd) | Review the draft against the marking criteria and rerun the analysis. | Revise the report and rehearse an optional eight-minute presentation. | A reproducible report and the files needed to run it. |
+
+:::
+
+In Week 4, start with the differences you can see in a graph. Use the worked examples to choose a test for your question. A short extension introduces logistic regression for outcomes with two possible values. You only need to apply the method that fits your project.
+
+## How to use this course
+
+Keep your work in one RStudio project. Type the examples into a script, a file that stores your R commands. Predict what each command will do before you run it. Try each exercise before opening its solution. If your result differs, compare the rows you included and the units you used.
+
+The two mini-projects prepare you for the capstone, the final independent analysis. You can adapt an earlier question or choose a new one. You can practise checking code from an artificial intelligence (AI) tool without creating an account. The [handouts](handouts/index.qmd) provide short reference guides.
 
 ## Data
 
-All data in the course are synthetic. They were generated for teaching and describe no real people. The [data dictionary](data/data_dictionary.md) lists every variable. Some early examples use datasets that ship with R or with a package, and the lesson says where each comes from.
+The [data dictionary](data/data_dictionary.md) describes both datasets and gives download links. All records in the two files are synthetic. They represent no real people or locations. Examples that use other datasets supplied with R or a package identify their source.
 
-## Licence and Citation
+## Licence and citation
 
-Code is released under the MIT Licence. Text, figures and handouts are released under CC BY 4.0, so you may reuse them with attribution. To cite the course: Akonona, S. (2026). *R for Health Data Analysis*. Saive Research Consult. https://akonona-samuel.github.io/r-for-health-data-analysis
+The code is available under the MIT Licence. The text, figures and handouts are available under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0).
+
+Akonona, S. (2026). *R for Health Data Analysis*. Saive Research Consult.
