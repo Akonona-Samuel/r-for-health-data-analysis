@@ -1,41 +1,492 @@
 ---
 title: "Week 4 — From description to inference"
-subtitle: "Hypothesis tests, correlation and regression, with careful interpretation."
+subtitle: "Choose a test, estimate a difference or association and explain how precise the estimate is."
+lightbox: true
+format:
+  html:
+    fig-width: 7
+    fig-height: 3.6
+    fig-dpi: 150
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Choose summaries that describe the centre and spread of a distribution.
+- Distinguish paired observations from independent groups.
+- Select a test for a question and check its assumptions.
+- Interpret a difference, a correlation and a regression coefficient.
+- Report an estimate with its units, a confidence interval and a limitation.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow 90 minutes per session and 30 minutes for the short analysis. The logistic regression section and Exercise 4.4 are optional.
+
+**Files.** Open your RStudio project. Save a new script as `week-04.R`. You need [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"}, [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"} and the tidyverse. The statistical functions come with R. Keep [Which test?](handouts/05-which-test.qmd) open.
+
+**Question for the week.** In [Week 3](03-ggplot2.qmd), mean weight fell in both education groups. How much extra weight did adults lose, on average, when education included regular follow-up? Write down which two groups you need.
 
 ## Lesson
 
-*To be written.*
+### Session A — Describe variation and compare groups
 
-## Worked Example
+#### Prepare the two datasets
 
-*To be written.*
+Each survey row represents one adult at one visit. Each trial row contains both visits for one adult. Keep the files separate. Use the [Week 2 definitions](data/data_dictionary.md#indicators-calculated-in-week-2) for body mass index (BMI), anaemia and raised blood pressure.
+
+```{r}
+#| label: w4-start
+#| collapse: true
+library(tidyverse)
+survey <- read_csv("data/adult_survey.csv") |>
+  mutate(
+    sex = factor(sex, levels = c("Female", "Male")),
+    bmi = weight_kg / (height_cm / 100)^2,
+    hb_cutoff = if_else(sex == "Female", 12, 13),
+    anaemia = hb_g_dl < hb_cutoff,
+    raised_bp = sbp >= 140 | dbp >= 90
+  )
+trial <- read_csv("data/diet_intervention.csv") |>
+  mutate(
+    group = factor(arm,
+      levels = c("Control", "Dietary education",
+                 "Dietary education with regular follow-up"),
+      labels = c("Control", "Education", "Support")),
+    change = weight_endline - weight_baseline
+  )
+survey |> count(sex)
+trial |> count(group)
+```
+
+Here the **factor** levels set the order of the categories. Check for 321 women, 279 men and 50 adults per trial group. Support means education with regular follow-up. A negative change means weight fell.
+
+#### Describe the shape first
+
+The **mean** is the arithmetic average. The **median** is the middle value after sorting, averaging the two middle values for an even count. The **standard deviation** (SD) measures spread around the mean. The **interquartile range** (IQR) is the width of the middle half of the values.
+
+```{r}
+#| label: w4-describe
+#| collapse: true
+#| fig-alt: "Activity clusters below 300 minutes per week. A few observations extend beyond 600 minutes."
+summary(survey$activity_min_week)
+IQR(survey$activity_min_week, na.rm = TRUE)
+active <- survey |> filter(!is.na(activity_min_week))
+ggplot(active, aes(activity_min_week)) +
+  geom_histogram(binwidth = 60, boundary = 0, closed = "left",
+                 fill = "#126452", colour = "white") +
+  labs(x = "Activity (minutes per week)", y = "Adults") +
+  theme_classic(base_size = 13)
+```
+
+Among 570 responses, activity ranged from 0 to 842 minutes. The long right tail pulls the mean (157.3) above the median (135.5). For this skewed distribution, report the median and the middle half, 74.25 to 212 minutes (IQR 137.75). The 30 missing responses are separate from recorded zeros.
+
+#### Read a test result
+
+**Inference** uses a sample to estimate a quantity in a wider population under stated assumptions. Here both datasets are simulated. All conclusions concern the simulated setting.
+
+Suppose we compare mean systolic blood pressure in women and men. The **null hypothesis** says the population means are equal. The **two-sided alternative** allows a difference in either direction. Decide on the comparison before looking at the results.
+
+- The **effect size** describes the magnitude, here a mean difference in mmHg.
+- A **95% confidence interval** (CI) shows a range of values compatible with the data and model. In repeated samples under the assumptions, about 95% of intervals calculated this way would contain the true value.
+- The **p-value** answers a question. If the null hypothesis and model assumptions hold, how likely is a test result at least as extreme as this one? A small p-value gives evidence against the null. It cannot tell you the size of the difference or the probability that the null is true.
+
+#### Compare two independent groups
+
+The two groups contain different adults. The survey treats their measurements as **independent**, so one adult’s result does not depend on another’s. Check this from the study design. Inspect each group for marked skew or extreme readings.
+
+```{r}
+#| label: w4-welch
+#| collapse: true
+#| fig-alt: "Both groups have broadly symmetric systolic pressure distributions with similar spread and substantial overlap."
+survey |> group_by(sex) |>
+  summarise(average = mean(sbp), spread = sd(sbp))
+ggplot(survey, aes(sbp)) +
+  geom_histogram(binwidth = 5, fill = "#245D84", colour = "white") +
+  facet_wrap(~ sex, nrow = 1) +
+  labs(x = "Systolic pressure (mmHg)", y = "Adults") +
+  theme_bw(base_size = 12)
+```
+
+Both shapes resemble a **normal distribution**, a symmetric bell shape. The SDs are about 15 mmHg. Welch’s two-sample t-test allows unequal group variances (squared SDs). In a formula, read `sbp ~ sex` as “systolic pressure by sex”.
+
+```{r}
+#| label: w4-independent
+#| collapse: true
+pressure_test <- t.test(sbp ~ sex, data = survey)
+pressure_test
+diff_means <- mean(survey$sbp[survey$sex == "Female"]) -
+  mean(survey$sbp[survey$sex == "Male"])
+diff_means
+```
+
+Read the group order first. Female minus Male gives 124.30 − 129.28 = −4.98 mmHg (95% CI −7.36 to −2.60). R prints the p-value in scientific notation. Read `4.546e-05` as 0.00004546 and report p < 0.001. This comparison takes no account of age.
+
+#### Compare two visits for the same adults
+
+**Paired** measurements belong together. Subtract baseline from week 12 for each person. Check whether the differences are roughly normal, especially for small samples. Different adults must be independent.
+
+```{r}
+#| label: w4-paired-plot
+#| collapse: true
+#| fig-alt: "Most of the 50 changes in the support group fall below zero. A few extend towards minus 9 and plus 4 kg."
+support <- trial |> filter(group == "Support")
+ggplot(support, aes(change)) +
+  geom_histogram(binwidth = 1, fill = "#126452", colour = "white") +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  labs(x = "Weight change over 12 weeks (kg)", y = "Adults") +
+  theme_classic(base_size = 13)
+```
+
+The shape is roughly symmetric. Check the observations near −9 and +4 kg against the original records. Keep valid extremes. Pass the two columns in the same row order.
+
+```{r}
+#| label: w4-paired
+#| collapse: true
+paired <- t.test(support$weight_endline, support$weight_baseline,
+                 paired = TRUE)
+paired
+mean(support$change)
+```
+
+The 50 adults lost an average of 2.30 kg (mean change −2.30 kg, 95% CI −2.96 to −1.64, p < 0.001). The paired test compares mean change with zero. Which comparison is still missing?
+
+#### Compare changes across three groups
+
+A **one-way analysis of variance** (ANOVA) tests whether all group means are equal. Here each adult contributes one change. Check independence, similar spread across groups and approximately normal **residuals**, the differences between observed changes and their group means.
+
+```{r}
+#| label: w4-anova
+#| collapse: true
+#| fig-alt: "Weight change residuals in each trial group follow the reference line fairly closely, with some departures near the ends."
+trial |> group_by(group) |>
+  summarise(adults = n(), average = mean(change), spread = sd(change))
+weight_fit <- aov(change ~ group, data = trial)
+trial$deviation <- residuals(weight_fit)
+ggplot(trial, aes(sample = deviation)) +
+  stat_qq_line(colour = "#8D470D") +
+  stat_qq(colour = "#126452") +
+  facet_wrap(~ group, nrow = 1) +
+  labs(x = "Expected normal quantiles", y = "Residual (kg)") +
+  theme_bw(base_size = 12)
+```
+
+A **normal quantile plot** compares ordered residuals with values expected under normality. Look for points close to the line. Small departures at the ends are visible. Group SDs range from 2.03 to 2.32 kg.
+
+```{r}
+#| label: w4-f
+#| collapse: true
+summary(weight_fit)
+```
+
+The F statistic compares variation between groups with variation within groups. Read the two `Df` entries (degrees of freedom) and `F value`. F(2, 147) = 19.65, p < 0.001. There is evidence that at least one mean differs. We will identify the differences in the worked example.
+
+### Session B — Examine associations
+
+#### Compare two percentages
+
+Does the percentage with anaemia differ by recorded sex? A **chi-square test** compares observed counts with counts expected if the two categories were independent. Each adult belongs in one cell. Exclude only missing haemoglobin results.
+
+```{r}
+#| label: w4-table
+#| collapse: true
+assessed <- survey |> filter(!is.na(anaemia))
+counts <- table(assessed$sex, assessed$anaemia)
+counts
+chi <- chisq.test(counts, correct = FALSE)
+chi$expected
+chi
+```
+
+All expected counts exceed 46, comfortably above the usual guide of five. For sparse two-by-two tables, consider Fisher’s exact test. Here we use Pearson’s test without a continuity correction (`correct = FALSE`). The result, χ²(1) = 11.10, p < 0.001, suggests an association. How large is it?
+
+```{r}
+#| label: w4-proportions
+#| collapse: true
+cases <- counts[, "TRUE"]
+totals <- rowSums(counts)
+100 * cases / totals
+gap <- prop.test(cases, totals, correct = FALSE)
+100 * gap$conf.int
+```
+
+The `TRUE` column counts cases. Each row total counts adults assessed. The difference was 22.3% (68/305) minus 11.7% (31/265), or 10.6 percentage points (95% CI 4.5 to 16.7). The classification uses different haemoglobin cut-offs for women and men.
+
+#### Measure a linear association
+
+**Pearson’s correlation** (r) measures the direction and strength of a straight-line relationship. It ranges from −1 to +1. A positive r means larger values tend to occur together. A negative r means one measure tends to fall as the other rises. A value near zero can hide a curve. Plot independent pairs first. Check for curves and isolated points that could dominate the result.
+
+```{r}
+#| label: w4-correlation
+#| collapse: true
+#| fig-alt: "Waist circumference generally increases with BMI. The points form an upward band with variation at each BMI."
+sizes <- survey |> filter(!is.na(bmi), !is.na(waist_cm))
+nrow(sizes)
+ggplot(sizes, aes(bmi, waist_cm)) +
+  geom_point(colour = "#245D84", alpha = 0.5) +
+  labs(x = "BMI (kg/m²)", y = "Waist circumference (cm)") +
+  theme_classic(base_size = 13)
+```
+
+The points form an upward band. Use the same complete pairs for both commands.
+
+```{r}
+#| label: w4-r
+#| collapse: true
+cor(sizes$bmi, sizes$waist_cm)
+cor.test(sizes$bmi, sizes$waist_cm)
+```
+
+`cor()` gives r. `cor.test()` adds a test and CI, assuming an approximately normal joint distribution for this inference. The 570 pairs show a strong positive association (r = 0.850, 95% CI 0.825 to 0.871). Both measures reflect body size. Correlation does not establish causation.
+
+#### Estimate a slope
+
+**Linear regression** estimates how the mean of a numerical outcome varies with a predictor. Here the outcome is systolic pressure and the predictor is age. The **slope** is the mean difference per extra year of age.
+
+```{r}
+#| label: w4-line
+#| collapse: true
+#| fig-alt: "A straight line slopes upwards through a broad cloud of systolic readings across ages 21 to 65."
+ggplot(survey, aes(age, sbp)) +
+  geom_point(alpha = 0.35, colour = "#245D84") +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE,
+              colour = "#8D470D") +
+  labs(x = "Age (years)", y = "Systolic pressure (mmHg)") +
+  theme_classic(base_size = 13)
+```
+
+The fitted line rises with age. Use `coef()` to extract the intercept and slope, then `confint()` for the slope interval.
+
+```{r}
+#| label: w4-slope
+#| collapse: true
+line <- lm(sbp ~ age, data = survey)
+coef(line)
+confint(line, "age")
+summary(line)$r.squared
+```
+
+Among 600 adults, each additional year of age was associated with 0.61 mmHg higher mean systolic pressure (95% CI 0.53 to 0.68). R² = 0.282 means the fitted line accounts for 28.2% of the observed variation. The intercept estimates pressure at age zero, outside the observed ages. These are different adults measured once.
+
+```{r}
+#| label: w4-residuals
+#| collapse: true
+#| fig-alt: "Residuals fluctuate around zero across the fitted pressures, with no pronounced curve or funnel."
+plot(line, which = 1, id.n = 0)
+```
+
+Check for a roughly horizontal band around zero with similar spread throughout. A curve suggests the line misses a pattern. A funnel suggests unequal variance. Also check residual normality and whether any single record strongly influences the fit.
+
+```{r}
+#| label: w4-normal
+#| collapse: true
+#| fig-alt: "Ordered regression residuals lie close to the diagonal for most of the distribution."
+max(cooks.distance(line))
+plot(line, which = 2, id.n = 0)
+```
+
+The points track the diagonal reasonably well. **Cook’s distance** measures how much the fit changes when one record is omitted. The largest is about 0.021. Investigate unusually influential records before making exclusions.
+
+#### Optional extension — Model a yes or no outcome
+
+**Logistic regression** models the log of the odds of an event. Odds equal the event probability divided by one minus that probability. For example, a probability of 0.20 gives odds of 0.20/0.80 = 0.25.
+
+Here `TRUE` means raised pressure at one visit. This flag alone cannot establish a diagnosis of hypertension. Divide age by ten to compare adults ten years apart.
+
+```{r}
+#| label: w4-logistic
+#| collapse: true
+survey <- survey |> mutate(decades = age / 10)
+bp_fit <- glm(raised_bp ~ decades, family = binomial(), data = survey)
+bp_fit$converged
+exp(coef(bp_fit)["decades"])
+exp(confint.default(bp_fit, "decades"))
+```
+
+`exp()` converts the slope and its approximate CI to the odds ratio scale. Among the 600 adults, the estimated odds were 2.16 times as high per decade (95% CI 1.82 to 2.56). This multiplier applies to odds, so do not multiply the probability by 2.16.
+
+```{r}
+#| label: w4-bpcheck
+#| collapse: true
+survey |>
+  mutate(band = cut(age, breaks = seq(20, 70, 10)),
+         predicted = fitted(bp_fit)) |>
+  group_by(band) |>
+  summarise(adults = n(), events = sum(raised_bp),
+            observed = mean(raised_bp), expected = mean(predicted))
+max(cooks.distance(bp_fit))
+```
+
+The model assumes independent adults and a straight-line relationship between age and log odds. Each age band contains both outcomes. Observed proportions broadly match the mean fitted probabilities. This is a rough check. Convergence means the fitting algorithm reached a solution. It does not guarantee a good fit.
+
+## Worked example
+
+### Did regular follow-up add to education?
+
+Return to the randomised trial. ANOVA compared all three groups. **Tukey’s method** gives intervals for all three pairs together, accounting for multiple comparisons.
+
+```{r}
+#| label: w4-pairs
+#| collapse: true
+comparisons <- TukeyHSD(weight_fit)$group
+round(comparisons[, c("diff", "lwr", "upr")], 2)
+```
+
+Read each row as first group minus second. The columns show the estimated difference and the lower and upper limits. Predict which interval crosses zero before plotting.
+
+```{r}
+#| label: w4-intervals
+#| collapse: true
+#| fig-alt: "Both comparisons with control lie below zero. The interval for support minus education extends from minus 1.64 to plus 0.42 kg."
+intervals <- as.data.frame(comparisons)
+intervals$pair <- rownames(comparisons)
+ggplot(intervals, aes(x = diff, y = pair)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_segment(aes(x = lwr, xend = upr, yend = pair),
+               colour = "#126452", linewidth = 1) +
+  geom_point(size = 3, colour = "#153F42") +
+  labs(x = "Difference in mean weight change (kg)", y = NULL,
+       caption = "Points show estimates. Lines show simultaneous 95% intervals.") +
+  theme_minimal(base_size = 12)
+```
+
+Each group had 50 adults. Support minus Control gave −2.62 kg (95% CI −3.65 to −1.58). That comparison includes both education and follow-up.
+
+**Answer.** Support minus Education gave −2.30 − (−1.69) = −0.61 kg (95% CI −1.64 to +0.42). The interval ranges from 1.64 kg more loss to 0.42 kg less loss with support. The additional benefit remains uncertain. A clear change within one group cannot settle this question.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+Try each task before opening the solution. Save your interpretations as comments in `week-04.R`.
 
-## Common Errors and Fixes
+### Exercise 4.1 — Choose the comparison
 
-*To be written.*
+Which test would you use for weight at two visits in one arm? What changes if you compare weight change across the three arms?
 
-## Key Points
+::: {.callout-tip collapse="true" title="Solution"}
 
-*To be written.*
+Use a paired t-test for the two visits. For three independent arms, use one-way ANOVA on one change per person, after checking the assumptions. Three separate paired tests would answer three different questions.
 
-## Further Reading
+:::
 
-*Open-access links only.*
+### Exercise 4.2 — Reverse the subtraction
+
+Predict what happens to the estimate, CI and two-sided p-value if you put baseline first in the paired test. Check in R.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w4-reverse
+#| collapse: true
+t.test(support$weight_baseline, support$weight_endline, paired = TRUE)
+```
+
+The mean becomes +2.30 kg (95% CI +1.64 to +2.96). The signs reverse and the endpoints exchange places. The two-sided p-value stays the same.
+
+:::
+
+### Exercise 4.3 — Change the unit
+
+Refit the linear model using age in decades. Predict what will happen to the slope and R².
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w4-decade
+#| collapse: true
+age_data <- survey |> mutate(decades = age / 10)
+ten_years <- lm(sbp ~ decades, data = age_data)
+coef(ten_years)["decades"]
+confint(ten_years, "decades")
+summary(ten_years)$r.squared
+```
+
+The slope is ten times larger, 6.06 mmHg per decade (95% CI 5.28 to 6.84). The fitted pressures are unchanged, so R² stays at 0.282.
+
+:::
+
+### Exercise 4.4 — Interpret an odds ratio (optional)
+
+Model anaemia using daily fruit and vegetable servings. How many adults contribute? Which value would mean equal odds?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w4-hbmodel
+#| collapse: true
+food <- assessed |> filter(!is.na(fruit_veg_servings))
+hb_fit <- glm(anaemia ~ fruit_veg_servings, data = food,
+              family = binomial())
+nobs(hb_fit)
+hb_fit$converged
+exp(coef(hb_fit)["fruit_veg_servings"])
+exp(confint.default(hb_fit, "fruit_veg_servings"))
+food |>
+  mutate(band = cut(fruit_veg_servings, c(-1, 1, 2, 3, 4, 10)),
+         predicted = fitted(hb_fit)) |>
+  group_by(band) |>
+  summarise(adults = n(), cases = sum(anaemia),
+            observed = mean(anaemia), expected = mean(predicted))
+```
+
+Among 541 adults, the odds ratio was 0.87 per additional daily serving (95% CI 0.73 to 1.03). The interval includes 1, the value for equal odds. Observed proportions fluctuate across bands. Treat the steady decline assumed by this model cautiously.
+
+:::
+
+### Exercise 4.5 — Write a short analysis
+
+Did mean haemoglobin change differ across trial groups? Check the distributions, run an overall test and compare Support with Control. Report the sample size, estimate, interval, units and one limitation in three sentences.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w4-hbcheck
+#| collapse: true
+#| fig-alt: "Haemoglobin changes cluster around zero in all three groups, with similar spreads and some departures at the tails."
+blood <- trial |> mutate(hb_change = hb_endline - hb_baseline)
+blood |> group_by(group) |>
+  summarise(adults = n(), average = mean(hb_change), spread = sd(hb_change))
+ggplot(blood, aes(sample = hb_change)) +
+  stat_qq_line(colour = "#8D470D") +
+  stat_qq(colour = "#126452") +
+  facet_wrap(~ group, nrow = 1) +
+  labs(x = "Expected normal quantiles", y = "Haemoglobin change (g/dL)") +
+  theme_bw(base_size = 12)
+```
+
+The points broadly follow the lines. Group SDs range from 0.58 to 0.73 g/dL. Each adult contributes one change.
+
+```{r}
+#| label: w4-hbresult
+#| collapse: true
+blood_fit <- aov(hb_change ~ group, data = blood)
+summary(blood_fit)
+TukeyHSD(blood_fit)$group["Support-Control", ]
+```
+
+Among 150 adults, evidence of a difference in mean haemoglobin change across groups was weak (F(2, 147) = 0.87, p = 0.421). Support minus Control was +0.16 g/dL (Tukey 95% CI −0.14 to +0.47). The interval allows a decrease or an increase, so we cannot conclude that the groups are equivalent.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| The difference has the opposite sign. | Check factor levels or the order of the paired columns. |
+| The paired result looks wrong. | Keep both visits on the same row. Never sort the columns separately. |
+| The sample size fell. | Check missing values in the variables used by this analysis. |
+| A p-value appears as zero. | Check the unrounded output. Report p < 0.001 for very small values. |
+
+## Key points
+
+- Choose the comparison before running a test.
+- Plot the relevant measurements, differences or residuals.
+- Report the sample size, effect size, units and confidence interval.
+- Check whether the reference value is zero for a difference or one for a ratio.
+- An inconclusive result leaves room for effects in the interval.
+
+## Further reading
+
+- [OpenIntro Statistics](https://www.openintro.org/book/os/) introduces inference and regression.
+- The R guides to [t-tests](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html) and [Tukey comparisons](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/TukeyHSD.html) explain the arguments and output.
+- [Logistic regression in R](https://stats.oarc.ucla.edu/r/dae/logit-regression/) gives another example with odds ratios.
+

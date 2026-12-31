@@ -1,5 +1,36 @@
 ---
-title: "Which Test?"
+title: "Which test?"
+subtitle: "Week 4 reference for R for Health Data Analysis"
+toc: false
 ---
 
-*This handout is in development.*
+::: {.quick-reference .course-variables}
+
+## Start with the question
+
+Identify the outcome, the groups and what one row represents. Decide which group or visit to subtract. The examples use independent adults unless the same adults are measured twice.
+
+| Question | Method in R | Check and report |
+|:--|:--|:--|
+| Do two independent groups differ in mean pressure? | Welch t-test • `t.test()` | Inspect both distributions. Report the mean difference in mmHg. |
+| Did weight change in the same people? | Paired t-test • `t.test()` with `paired = TRUE` | Match visits and inspect differences. Report mean change in kg. |
+| Does mean change differ across three arms? | One-way ANOVA • `aov()` and `TukeyHSD()` | Check residuals and similar group spreads. Report the overall test and adjusted intervals for pairs. |
+| Do two categories show an association? | Pearson chi-square • `chisq.test()` | Use counts. Check expected counts. Give percentages and denominators. |
+| Do two measurements vary together? | Pearson correlation • `cor.test()` | Plot pairs. Check linearity and extreme points. Report r. |
+| How does mean pressure vary with age? | Linear regression • `lm()` | Check residuals for curves and changes in spread. Report slope and R². |
+| How do the odds of a raised reading vary with age? | Logistic regression • `glm()` with `family = binomial()` | Identify the event. Check linearity on the log odds scale. Give the odds ratio per stated unit. |
+
+## Read the result
+
+- **Check the sample.** Count the adults or complete pairs used. Explain exclusions.
+- **Measure the difference.** Give the estimate, units and 95% confidence interval. Check influential observations before drawing conclusions.
+- **Identify the reference value.** Zero means no difference, slope or linear correlation. One means equal odds. An interval covering that value can also include important effects.
+- **Report uncertainty.** A p-value cannot measure the size or practical importance of an effect.
+
+## Check the comparison
+
+In the simulated trial, mean weight fell by 2.30 kg in the support group. Did follow-up add to education? Compare changes between the two education groups.
+
+The support group lost 0.61 kg more on average. The 95% Tukey interval ranged from 1.64 kg more loss to 0.42 kg less loss. The extra benefit remains uncertain.
+
+:::
