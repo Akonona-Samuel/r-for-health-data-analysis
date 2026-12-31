@@ -1,5 +1,49 @@
 ---
-title: "ggplot2 Recipe"
+title: "ggplot2 recipe"
+subtitle: "Week 3 reference for R for Health Data Analysis"
+toc: false
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Choose a chart
+
+Run `library(tidyverse)`. Check what one row represents before choosing a geometry.
+
+| Question | Geometry | What to map |
+|:--|:--|:--|
+| How many in each group? | `geom_bar()` | One category, one row per person |
+| Already have a count or percentage? | `geom_col()` | A category and a calculated value |
+| How are values distributed? | `geom_histogram()` | One numerical variable |
+| Do two measurements vary together? | `geom_point()` | Two numerical variables |
+| How do groups differ in spread? | `geom_boxplot()` | A category and a numerical variable |
+| What changed over time? | `geom_line()` with `geom_point()` | Time, value and a group for each line |
+
+## Build a chart
+
+```r
+survey <- read_csv("data/adult_survey.csv")
+chart <- ggplot(survey, aes(x = age, y = sbp)) +
+  geom_point(colour = "#126452", alpha = 0.5) +
+  labs(title = "Systolic blood pressure by age",
+       x = "Age (years)", y = "Systolic pressure (mmHg)") +
+  theme_classic(base_size = 13)
+chart
+```
+
+- **Add a layer.** Put `+` at the end of a line. Run the full expression.
+- **Set a colour.** Use `colour = "#126452"` outside `aes()` for one colour.
+- **Map a variable.** Use `aes(colour = sex)` inside `geom_point()` instead of the fixed colour.
+- **Compare groups.** Run `chart + facet_wrap(~ sex)` to draw separate panels.
+
+## Save and check
+
+```r
+dir.create("figures", showWarnings = FALSE)
+ggsave("figures/pressure.png", plot = chart,
+       width = 7, height = 4.1, units = "in", dpi = 300)
+```
+
+Open the file. Can a reader identify the groups, units and number of observations? Check the denominator for each percentage and start bar scales at zero. Describe the main pattern in one sentence.
+
+:::

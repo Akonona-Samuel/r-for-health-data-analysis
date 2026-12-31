@@ -1,41 +1,455 @@
 ---
 title: "Week 3 — Data visualisation with ggplot2"
-subtitle: "Bar charts, histograms, scatter plots, line charts and boxplots."
+subtitle: "Choose a chart for a health question, check what it shows and save it for a report."
+lightbox: true
+format:
+  html:
+    fig-width: 7
+    fig-height: 4.1
+    fig-dpi: 150
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Choose between a bar chart, histogram, scatter plot, boxplot and line chart.
+- Map variables to positions and colours, then add labels and units.
+- Compare groups on the same scale using separate panels.
+- Save two charts and use them to explain why counts and percentages can give different rankings.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow about 60 minutes for Session A and 75 minutes for Session B. Set aside another 30 minutes for Mini-project 2 if you prefer to do it separately.
+
+**Files.** Open your course project and save a new script as `week-03.R`. You need [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} and [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"} in the `data` folder. Keep the [data dictionary](data/data_dictionary.md) and [ggplot2 recipe](handouts/04-ggplot2-recipe.qmd) open.
+
+**Question for the week.** In [Week 2](02-tidyverse.qmd), the education group with the most cases of anaemia had the lowest percentage. How could you show both findings clearly to a reader who has never seen your table?
 
 ## Lesson
 
-*To be written.*
+### Session A — Choose a chart
 
-## Worked Example
+#### Start with the question
 
-*To be written.*
+Load the tidyverse, which includes ggplot2. Read each file into a separate table. The survey records one visit per adult. The trial records two visits per adult on the same row.
+
+```{r}
+#| label: w3-read
+#| collapse: true
+library(tidyverse)
+survey <- read_csv("data/adult_survey.csv")
+trial <- read_csv("data/diet_intervention.csv")
+dim(survey)
+dim(trial)
+```
+
+Check for 600 rows and 14 columns in the survey and 150 rows and six columns in the trial. You can run this script without opening your Week 2 script. In the online lesson, select a chart to enlarge it.
+
+| Question | Chart and comparison |
+|:--|:--|
+| How many adults are in each group? | Bar chart. Compare bar lengths. |
+| Where do values cluster? | Histogram. Compare counts in adjoining intervals. |
+| How do two measurements vary together? | Scatter plot. Look at the pattern of points. |
+| How do groups differ in spread? | Boxplot. Compare medians, spread and overlap. |
+| What changed over time? | Line chart. Compare successive visits. |
+
+#### Count adults with a bar chart
+
+Start with three choices. The **data** supply the rows. A **mapping** links a variable to a visual feature such as position. A **geometry** tells ggplot2 what to draw.
+
+```{r}
+#| label: w3-bar
+#| collapse: true
+#| fig-alt: "Two bars show 321 women and 279 men in the simulated survey."
+ggplot(survey, aes(x = sex)) +
+  geom_bar(fill = "#126452", width = 0.65) +
+  labs(title = "Adults in the survey",
+       x = "Recorded sex", y = "Number of adults") +
+  theme_classic(base_size = 13)
+```
+
+`aes()` sets the mapping. Each different value of `sex` gets a position on the horizontal axis. `geom_bar()` counts the rows at each position. Check the heights with the following command.
+
+```{r}
+#| label: w3-count
+#| collapse: true
+survey |> count(sex)
+```
+
+The two counts add to 600. `fill` sets the colour inside the bars. `labs()` supplies the title and axis labels. `theme_classic()` removes the grid and `base_size` sets the starting text size in points. The pipe `|>` passes data to a function. The plus sign `+` adds a layer or setting to a plot. Put it at the end of the line and run the complete expression.
+
+#### Explore weekly activity with a histogram
+
+A **distribution** describes how often different values occur. A histogram divides a numerical scale into intervals called **bins**. Decide what to do with missing values before choosing the bins.
+
+```{r}
+#| label: w3-activity
+#| collapse: true
+activity <- survey |> filter(!is.na(activity_min_week))
+nrow(activity)
+activity |> filter(activity_min_week < 60) |> nrow()
+```
+
+There are 570 recorded values. The first interval should include all 124 adults who reported fewer than 60 minutes, including those who reported zero.
+
+```{r}
+#| label: w3-hist
+#| collapse: true
+#| fig-alt: "Weekly activity for 570 adults. The tallest bar covers 120 to under 180 minutes. A long tail extends beyond 800 minutes."
+ggplot(activity, aes(x = activity_min_week)) +
+  geom_histogram(binwidth = 60, boundary = 0, closed = "left",
+                 fill = "#126452", colour = "white") +
+  labs(title = "Weekly physical activity",
+       x = "Activity (minutes per week)", y = "Number of adults",
+       caption = "Simulated survey. 30 missing responses excluded.") +
+  theme_classic(base_size = 13)
+```
+
+The first bin starts at zero. With `closed = "left"`, exactly 60 minutes belongs in the second bin. Most values cluster towards the left, with a long tail to the right. Try a width of 30 minutes. Which features remain visible?
+
+#### Compare two variables with a scatter plot
+
+How does systolic blood pressure vary with age? Each point represents one adult. Some adults have the same age and pressure, so their points overlap.
+
+```{r}
+#| label: w3-scatter
+#| collapse: true
+#| fig-alt: "Systolic readings generally rise with age across 600 adults, with a wide range of readings at any given age."
+age_plot <- ggplot(survey, aes(x = age, y = sbp)) +
+  geom_point(colour = "#245D84", alpha = 0.45, size = 2) +
+  labs(title = "Systolic blood pressure by age",
+       x = "Age (years)", y = "Systolic pressure (mmHg)") +
+  theme_classic(base_size = 13)
+age_plot
+```
+
+`alpha` controls opacity. Overlapping points appear darker. Older adults generally have higher readings in this survey, although the readings vary widely at the same age. These are different people observed once. The chart cannot tell us how one person's pressure changed as they grew older.
+
+#### Read a boxplot
+
+A boxplot summarises a numerical variable for each group. Before running the code, predict whether the middle half of the readings will overlap.
+
+```{r}
+#| label: w3-box
+#| collapse: true
+#| fig-alt: "Median systolic pressure is 124 mmHg for women and 130 for men. The boxes overlap from 119 to 135 mmHg."
+ggplot(survey, aes(x = sex, y = sbp)) +
+  geom_boxplot(fill = "#ABD9CF", colour = "#153F42", width = 0.5) +
+  labs(title = "Variation in systolic blood pressure",
+       x = "Recorded sex", y = "Systolic pressure (mmHg)") +
+  theme_classic(base_size = 13)
+```
+
+The line inside each box marks the **median**. The box runs from the lower to the upper quartile and contains the middle half of the readings. Its height is the **interquartile range** (IQR).
+
+Each whisker reaches the most extreme observation within 1.5 IQRs of the nearer edge of the box. ggplot2 draws more distant observations as separate points. Check such observations against the source data before deciding whether to exclude them.
+
+```{r}
+#| label: w3-medians
+#| collapse: true
+survey |>
+  group_by(sex) |>
+  summarise(middle = median(sbp),
+            lower = quantile(sbp, 0.25),
+            upper = quantile(sbp, 0.75))
+```
+
+The function `quantile()` finds the quartiles at 0.25 and 0.75. The medians differ by 6 mmHg. The middle halves overlap substantially. A chart showing only the two means would hide that overlap.
+
+Save your script and try Exercises 3.1 and 3.2.
+
+### Session B — Make comparisons clear
+
+#### Set a colour or map a variable
+
+If you have reopened RStudio, run Session A first. In `age_plot`, the colour was set outside `aes()`, giving every point the same colour. Inside `aes()`, `colour = sex` asks ggplot2 to assign a colour to each group.
+
+A **facet** is a separate panel for a subset of the data. Use the same axes in both panels so that the positions remain comparable.
+
+```{r}
+#| label: w3-facets
+#| collapse: true
+#| fig-alt: "Side-by-side panels for women and men both show an upward pattern between age and systolic pressure, with considerable scatter."
+panel_plot <- ggplot(survey, aes(age, sbp, colour = sex)) +
+  geom_point(alpha = 0.55, size = 1.8, show.legend = FALSE) +
+  facet_wrap(~ sex) +
+  scale_colour_manual(values = c(Female = "#126452", Male = "#8D470D")) +
+  labs(title = "Age and systolic pressure within each group",
+       x = "Age (years)", y = "Systolic pressure (mmHg)",
+       caption = "Simulated survey of 600 adults.") +
+  theme_minimal(base_size = 13) +
+  theme(plot.title = element_text(face = "bold"),
+        plot.background = element_rect(fill = "white", colour = NA))
+panel_plot
+```
+
+Here `aes(age, sbp)` is short for `aes(x = age, y = sbp)`. The formula `~ sex` asks for one panel per recorded sex. The panel headings identify the groups even in a black-and-white printout, so the legend would repeat them. The names in `scale_colour_manual()` match the values in `sex`. A **theme** controls the appearance of the chart. Try replacing `theme_minimal()` with `theme_bw()` and compare the grid lines.
+
+#### Save a figure
+
+Create a folder called `figures` inside the project. This command also works if the folder already exists. Reusing a filename replaces the previous export, so choose a new name for a version you want to keep.
+
+```{r}
+#| label: w3-save
+#| collapse: true
+dir.create("figures", showWarnings = FALSE)
+ggsave("figures/age-pressure.png", plot = panel_plot,
+       width = 7, height = 4.1, units = "in", dpi = 300)
+file.exists("figures/age-pressure.png")
+```
+
+Specifying `plot` makes the choice of chart explicit. The width and height are in inches. At 300 dots per inch (dpi), the PNG is 2,100 pixels wide. Open it in the Files pane and check the labels at the size you intend to use. For a PDF, change the filename ending to `.pdf` and omit `dpi`.
+
+## Worked example
+
+### How did mean weight change over 12 weeks?
+
+Each trial group, or **arm**, contains 50 adults. We need one point per arm at each visit. First put the two weight measurements in one column using `pivot_longer()` from tidyr. The original column names go into `visit`. Each adult now contributes two rows.
+
+```{r}
+#| label: w3-long
+#| collapse: true
+visits <- trial |>
+  select(id, arm, weight_baseline, weight_endline) |>
+  pivot_longer(cols = c(weight_baseline, weight_endline),
+               names_to = "visit", values_to = "weight_kg") |>
+  mutate(week = if_else(visit == "weight_baseline", 0, 12))
+visits |> select(id, week, weight_kg) |> head(4)
+```
+
+The function `if_else()` assigns week 0 when the column name is `weight_baseline` and week 12 otherwise. For adult 1001, check that week 0 shows 76.7 kg and week 12 shows 74.3 kg. Shorten the labels for the chart. “Follow-up” means dietary education with regular follow-up.
+
+```{r}
+#| label: w3-means
+#| collapse: true
+arm_means <- visits |>
+  mutate(group = case_when(
+    arm == "Control" ~ "Control",
+    arm == "Dietary education" ~ "Education",
+    arm == "Dietary education with regular follow-up" ~ "Follow-up"
+  )) |>
+  group_by(group, week) |>
+  summarise(adults = n(), mean_kg = mean(weight_kg), .groups = "drop")
+arm_means
+```
+
+Check for six rows and 50 observations per row. The mapping `group = group` tells `geom_line()` which points belong together. `scale_x_continuous()` marks the two visits on the horizontal axis. The panels keep the nearly identical final means of the two education groups visible.
+
+```{r}
+#| label: w3-line
+#| collapse: true
+#| fig-alt: "Mean weight rises from 77.1 to 77.4 kg in Control, falls from 77.4 to 75.7 in Education and falls from 78.0 to 75.7 in Follow-up."
+ggplot(arm_means, aes(week, mean_kg, group = group)) +
+  geom_line(colour = "#126452", linewidth = 1) +
+  geom_point(colour = "#126452", size = 3) +
+  facet_wrap(~ group, nrow = 1) +
+  scale_x_continuous(breaks = c(0, 12)) +
+  labs(title = "Mean weight at the two visits",
+       x = "Week", y = "Mean weight (kg)",
+       caption = "Simulated trial. Each group includes 50 adults.") +
+  theme_bw(base_size = 13)
+```
+
+Mean weight rose by about 0.3 kg in the control arm and fell by about 1.7 kg and 2.3 kg in the education and follow-up arms respectively. The lines connect measured visits. We have no weekly observations between them. Week 4 examines uncertainty in these differences.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+Try each task before opening its solution. Keep the code in `week-03.R`. Write your interpretation as comments beginning with `#`.
 
-## Common Errors and Fixes
+### Exercise 3.1 — Choose the right geometry
 
-*To be written.*
+Which geometry would you use to show the number of adults in each education group, the distribution of weight, and the relationship between height and weight? How would your choice change if you already had a table of counts?
 
-## Key Points
+::: {.callout-tip collapse="true" title="Solution"}
 
-*To be written.*
+Use `geom_bar()` to count rows, `geom_histogram()` to group weights into intervals and `geom_point()` to show pairs of measurements. With a table of counts, use `geom_col()` and map the count to bar length. Counting the rows of a four-row summary would give one for each group.
 
-## Further Reading
+:::
 
-*Open-access links only.*
+### Exercise 3.2 — Plot recorded weights
+
+Make a histogram of survey weight using 12 bins, white borders and a labelled axis. State how many adults contributed.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w3-ex2
+#| collapse: true
+#| fig-alt: "Histogram of 570 recorded survey weights. Most observations lie between 50 and 100 kg, with a tail towards heavier weights."
+weighed <- survey |> filter(!is.na(weight_kg))
+nrow(weighed)
+ggplot(weighed, aes(x = weight_kg)) +
+  geom_histogram(bins = 12, fill = "#245D84", colour = "white") +
+  labs(title = "Recorded weights in the adult survey",
+       x = "Weight (kg)", y = "Number of adults") +
+  theme_classic(base_size = 13)
+```
+
+There are 570 recorded weights. The argument `bins` sets the number of bins, while `binwidth` sets the width in the units of the variable.
+
+:::
+
+### Exercise 3.3 — Compare height and weight
+
+Plot height against weight with height on the horizontal axis. Map both colour and point shape to sex. Use the recorded survey measurements and describe the pattern.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w3-ex3
+#| collapse: true
+#| fig-alt: "Scatter plot of 570 adults. Taller adults tend to weigh more, with considerable overlap between female and male observations."
+survey |>
+  filter(!is.na(height_cm), !is.na(weight_kg)) |>
+  ggplot(aes(height_cm, weight_kg, colour = sex, shape = sex)) +
+  geom_point(alpha = 0.6, size = 2) +
+  scale_colour_manual(values = c(Female = "#126452", Male = "#8D470D")) +
+  labs(title = "Height and weight in the survey",
+       x = "Height (cm)", y = "Weight (kg)",
+       colour = "Sex", shape = "Sex") +
+  theme_classic(base_size = 13)
+```
+
+Taller adults generally weighed more. Adults of similar height still had a range of weights. The two groups overlap.
+
+:::
+
+### Exercise 3.4 — Compare changes within the trial arms
+
+Subtract baseline weight from final weight for each adult. Draw a boxplot for each trial arm with a horizontal line at zero. Did everyone in the follow-up arm lose weight?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w3-ex4
+#| collapse: true
+#| fig-alt: "Weight changes occur on both sides of zero in every arm. The follow-up arm has the lowest median change."
+changes <- trial |>
+  mutate(change_kg = weight_endline - weight_baseline)
+ggplot(changes, aes(x = arm, y = change_kg)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(fill = "#ABD9CF", width = 0.5) +
+  scale_x_discrete(labels = c(
+    "Control" = "Control",
+    "Dietary education" = "Education",
+    "Dietary education with regular follow-up" = "Follow-up"
+  )) +
+  labs(title = "Individual weight changes over 12 weeks",
+       x = NULL, y = "Weight change (kg)") +
+  theme_classic(base_size = 13)
+```
+
+```{r}
+#| label: w3-check-change
+#| collapse: true
+changes |>
+  filter(arm == "Dietary education with regular follow-up") |>
+  summarise(lost = sum(change_kg < 0), same = sum(change_kg == 0),
+            gained = sum(change_kg > 0))
+```
+
+In the follow-up arm, 42 adults lost weight, one stayed at the same weight and seven gained weight. The fall in the mean conceals this variation.
+
+:::
+
+### Exercise 3.5 — Mini-project 2
+
+Return to the opening question. Run this preparation step to recreate the Week 2 summary with shorter labels. It uses the same [anaemia definition](data/data_dictionary.md#indicators-calculated-in-week-2) and keeps adults without a haemoglobin result out of the denominator.
+
+```{r}
+#| label: w3-project
+#| collapse: true
+education_key <- tibble(
+  education = 1:4,
+  level = c("Primary or less", "Secondary", "Vocational", "University")
+)
+by_education <- survey |>
+  left_join(education_key, by = "education") |>
+  mutate(anaemia = case_when(
+    sex == "Female" ~ hb_g_dl < 12,
+    sex == "Male"   ~ hb_g_dl < 13
+  )) |>
+  group_by(level) |>
+  summarise(assessed = sum(!is.na(anaemia)),
+            cases = sum(anaemia, na.rm = TRUE), .groups = "drop") |>
+  mutate(pct = round(100 * cases / assessed, 1))
+by_education
+```
+
+1. Check that the four groups account for 570 assessments and 99 cases.
+2. Create two horizontal bar charts. Show cases in one and the percentage of assessed adults in the other. Keep the groups in the same order and start both scales at zero.
+3. Save both charts as PNG files. Write two sentences comparing the largest count and highest percentage. Include both denominators.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w3-cases
+#| collapse: true
+#| fig-alt: "Secondary has the largest count, 30 cases, followed by University with 26, Vocational with 23 and Primary or less with 20."
+by_education |> summarise(total = sum(assessed), cases = sum(cases))
+case_plot <- ggplot(by_education, aes(x = cases, y = level)) +
+  geom_col(fill = "#245D84", width = 0.65) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.05))) +
+  geom_text(aes(label = cases), colour = "white", hjust = 1.4) +
+  labs(title = "Adults with anaemia by education",
+       x = "Number with anaemia", y = NULL,
+       caption = "Simulated survey. 99 cases among 570 adults assessed.") +
+  theme_classic(base_size = 13)
+case_plot
+```
+
+```{r}
+#| label: w3-percent
+#| collapse: true
+#| fig-alt: "Vocational has the highest percentage at 20.7%, followed by University at 19.3%, Primary or less at 18.9% and Secondary at 13.8%."
+pct_plot <- ggplot(by_education, aes(x = pct, y = level)) +
+  geom_col(fill = "#126452", width = 0.65) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.05))) +
+  geom_text(aes(label = paste0(pct, "%")), colour = "white", hjust = 1.15) +
+  labs(title = "Percentage with anaemia by education",
+       x = "Adults with anaemia among those assessed (%)", y = NULL,
+       caption = "Simulated survey. Each group has its own denominator.") +
+  theme_classic(base_size = 13)
+pct_plot
+```
+
+Mapping the category to `y` gives horizontal bars. The `expand` setting leaves no gap at zero and a small margin beyond the longest bar. `geom_text()` adds labels. The setting `hjust` moves them inside the bars. `paste0()` attaches the percentage sign to each number.
+
+```{r}
+#| label: w3-export
+#| collapse: true
+ggsave("figures/anaemia-count.png", plot = case_plot,
+       width = 7, height = 4.1, units = "in", dpi = 300)
+ggsave("figures/anaemia-percent.png", plot = pct_plot,
+       width = 7, height = 4.1, units = "in", dpi = 300)
+```
+
+The secondary group had the most cases, 30 of 218 adults assessed (13.8%). The vocational group had fewer cases but the highest percentage, 23 of 111 (20.7%), because its denominator was smaller.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| The plot has axes but no marks. | Add a geometry and run all lines together. |
+| All bars have a height of one. | For a summary table use `geom_col()` with the calculated value. |
+| A colour name appears in the legend. | Put a fixed colour outside `aes()`. |
+| A line joins unrelated points. | Check the visit order and the grouping variable. |
+| The exported file shows an earlier chart. | Check the object supplied to `plot` and rerun the export. |
+
+## Key points
+
+- Start with the question and check what one row represents.
+- Count raw rows with `geom_bar()` and plot existing values with `geom_col()`.
+- Report how many measurements contributed to each chart.
+- Use labels, units and comparable scales. Avoid relying on colour alone.
+- Check the saved files and state one conclusion the charts support.
+
+## Further reading
+
+- [R for Data Science, chapter 1](https://r4ds.hadley.nz/data-visualize.html) introduces mappings and layers.
+- [Bar charts](https://ggplot2.tidyverse.org/reference/geom_bar.html) and [boxplots](https://ggplot2.tidyverse.org/reference/geom_boxplot.html) explain how ggplot2 calculates the marks.
+- [Reshaping data](https://tidyr.tidyverse.org/reference/pivot_longer.html) gives more examples of moving measurements into rows.
+- [Saving plots](https://ggplot2.tidyverse.org/reference/ggsave.html) covers file formats and dimensions.
