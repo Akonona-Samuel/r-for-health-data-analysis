@@ -1,5 +1,5 @@
 ---
-title: "Week 3: Data Visualisation with ggplot2"
+title: "Week 3 — Data visualisation with ggplot2"
 subtitle: "Bar charts, histograms, scatter plots, line charts and boxplots."
 ---
 

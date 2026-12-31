@@ -14,6 +14,8 @@ toc: false
 
 ## Find the right pane
 
+[See the labelled RStudio screenshot in Week 0](../00-setup.qmd#rstudio-panes).
+
 | Pane or tab | Use it to |
 |:--|:--|
 | Source | Write comments and commands. Save your script here. |

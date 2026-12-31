@@ -19,14 +19,30 @@ Allow about **30 to 45 minutes**, plus download time. You need a computer, an in
 | Mac | In the Apple menu, select **About This Mac**. Choose the [macOS installer](https://cran.r-project.org/bin/macosx/) for your chip and macOS version. Open the downloaded package. |
 | Linux | Select your distribution on the [Linux page](https://cran.r-project.org/bin/linux/) and follow its installation instructions. |
 
+### Find your way around RStudio {#rstudio-panes}
+
+Choose **File → New File → R Script** to open the Source pane. Use the picture to find the four areas below. Your version, folder names and pane positions may differ.
+
+[![The four main panes with a script open.](handouts/rstudio-panes.svg){width="100%" fig-alt="RStudio with an open script. Source and Console are on the left. Environment and Files are on the right. Arrows point to Run, the Console prompt and the data folder."}](handouts/rstudio-panes.svg)
+
+1. **Source** — Write and save commands here. The **Run** button sends a command to the Console.
+2. **Console** — Find the `>` prompt at the bottom. This is where R displays the results.
+3. **Environment** — Check which objects you have created. An empty pane is normal at this stage.
+4. **Files** — Find the folders and files in your project. You will create the `data` folder in step 2.
+
+[Enlarge the screenshot](handouts/rstudio-panes.svg). [Original screenshot](https://swcarpentry.github.io/r-novice-gapminder/01-rstudio-intro.html) © [The Carpentries](https://carpentries.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Labels and arrows added for this course.
+
+### Try a calculation
+
 Type the following in the Console and press Enter. Leave out the `>` prompt.
 
 ```{r}
 #| label: setup-calculation
+#| collapse: true
 2 + 3
 ```
 
-The answer is `5`. The `[1]` at the start of the output marks the position of the first result on that line.
+The answer is `5`. In this course, lines beginning with `##` show R’s output. If you copy the whole example, R ignores these lines. In the Console, `[1]` marks the position of the first result on that line.
 
 ## 2. Create a project
 
@@ -42,6 +58,7 @@ To return to your work later, open the file ending in `.Rproj`. Run this command
 
 ```{r}
 #| label: setup-location
+#| collapse: true
 #| output: false
 getwd()
 ```
@@ -73,6 +90,7 @@ Load the tidyverse for the current session.
 
 ```{r}
 #| label: setup-load
+#| collapse: true
 library(tidyverse)
 ```
 
@@ -86,6 +104,7 @@ Type these two lines in the script. Select both and click **Run**. The keyboard 
 
 ```{r}
 #| label: setup-files
+#| collapse: true
 file.exists("data/adult_survey.csv")
 file.exists("data/diet_intervention.csv")
 ```
@@ -96,6 +115,7 @@ Add the following lines to your script and run them. The command `read.csv()` re
 
 ```{r}
 #| label: setup-dimensions
+#| collapse: true
 dim(read.csv("data/adult_survey.csv"))
 dim(read.csv("data/diet_intervention.csv"))
 ```

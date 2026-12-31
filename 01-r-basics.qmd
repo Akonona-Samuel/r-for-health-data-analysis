@@ -40,10 +40,11 @@ A pane is a section of the RStudio window. Its position may vary. To run a line 
 
 #### Calculate a weekly total
 
-An adult walked for 20 minutes on each of three days and for 15 minutes on a fourth day. Predict the total, then run the calculation.
+An adult walked for 20 minutes on each of three days and for 15 minutes on a fourth day. Predict the total, then run the calculation. In the examples, `##` marks the output that R returns. You only need to type the commands.
 
 ```{r}
 #| label: w1-total
+#| collapse: true
 # Minutes walked over four days
 20 * 3 + 15
 ```
@@ -54,6 +55,7 @@ Save the result under a name. The assignment arrow `<-` tells R to store the val
 
 ```{r}
 #| label: w1-store
+#| collapse: true
 minutes_week <- 20 * 3 + 15
 minutes_week
 minutes_week / 60
@@ -63,6 +65,7 @@ Look for `minutes_week` in the Environment pane. You have created an **object**,
 
 ```{r}
 #| label: w1-hours
+#| collapse: true
 hours_week <- minutes_week / 60
 hours_week
 ```
@@ -73,6 +76,7 @@ R distinguishes capital and lower-case letters. Use names such as `minutes_week`
 
 ```{r}
 #| label: w1-types
+#| collapse: true
 unit <- "minutes"
 over_hour <- minutes_week > 60
 class(minutes_week)
@@ -95,6 +99,7 @@ A **vector** holds a sequence of values. The vectors here each contain one type 
 
 ```{r}
 #| label: w1-vector
+#| collapse: true
 minutes <- c(137, 89, 0, 160, 108)
 length(minutes)
 sum(minutes)
@@ -107,6 +112,7 @@ Square brackets select values. R counts positions from 1. A colon between two wh
 
 ```{r}
 #| label: w1-select
+#| collapse: true
 minutes[3]
 minutes[c(1, 4)]
 minutes[2:4]
@@ -126,6 +132,7 @@ A **data frame** is a table in R. In this survey, each row is one observation, a
 
 ```{r}
 #| label: w1-import
+#| collapse: true
 survey <- read.csv("data/adult_survey.csv")
 dim(survey)
 names(survey)
@@ -139,6 +146,7 @@ In `survey[rows, columns]`, the comma separates the two selections. Leave a posi
 
 ```{r}
 #| label: w1-preview
+#| collapse: true
 checks <- survey[, c("id", "age", "activity_min_week")]
 head(checks, 5)
 tail(checks, 2)
@@ -148,6 +156,7 @@ The first five activity values match the vector from Session A. The function `he
 
 ```{r}
 #| label: w1-structure
+#| collapse: true
 str(checks)
 summary(survey$age)
 ```
@@ -160,6 +169,7 @@ The dollar sign in `survey$age` extracts one column as a vector. The youngest ad
 
 ```{r}
 #| label: w1-missing
+#| collapse: true
 activity <- survey$activity_min_week
 mean(activity)
 sum(is.na(activity))
@@ -178,6 +188,7 @@ Use the `activity` vector you extracted in Session B. The activity question cove
 
 ```{r}
 #| label: w1-denominator
+#| collapse: true
 recorded <- sum(!is.na(activity))
 zero_minutes <- sum(activity == 0, na.rm = TRUE)
 recorded
@@ -201,6 +212,7 @@ An adult walked for 25 minutes on each of four days. Store the total in minutes 
 
 ```{r}
 #| label: w1-ex1
+#| collapse: true
 walk_minutes <- 25 * 4
 walk_minutes
 walk_minutes / 60
@@ -219,6 +231,7 @@ Create a vector using the ages 19, 22, 18, 24, 21, 20, 23, 19, 25 and 20. Find i
 
 ```{r}
 #| label: w1-ex2
+#| collapse: true
 ages <- c(19, 22, 18, 24, 21, 20, 23, 19, 25, 20)
 length(ages)
 mean(ages)
@@ -239,6 +252,7 @@ Read the survey again. Show the number of rows and columns. Display only the row
 
 ```{r}
 #| label: w1-ex3
+#| collapse: true
 survey <- read.csv("data/adult_survey.csv")
 dim(survey)
 survey[1:3, c("id", "age", "weight_kg")]
@@ -256,6 +270,7 @@ Inspect the haemoglobin measurement in row 5. Count the missing results in the w
 
 ```{r}
 #| label: w1-ex4
+#| collapse: true
 hb <- survey$hb_g_dl
 hb[5]
 sum(is.na(hb))
@@ -275,6 +290,7 @@ How many adults were aged 60 or above? What percentage of adults with a recorded
 
 ```{r}
 #| label: w1-ex5
+#| collapse: true
 age_years <- survey$age
 known_ages <- sum(!is.na(age_years))
 age_60_plus <- sum(age_years >= 60, na.rm = TRUE)

@@ -1,5 +1,5 @@
 ---
-title: "Week 5: Reproducible Reports and AI-Assisted Coding"
+title: "Week 5 — Reproducible reports and AI-assisted coding"
 subtitle: "Quarto reports, and using AI coding tools while checking their output."
 ---
 

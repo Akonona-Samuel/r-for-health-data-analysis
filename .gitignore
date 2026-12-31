@@ -6,3 +6,6 @@
 .RData
 .DS_Store
 **/*.quarto_ipynb
+
+# Keep the separate instructor answer key out of commits.
+Instructor_reference_results.md
