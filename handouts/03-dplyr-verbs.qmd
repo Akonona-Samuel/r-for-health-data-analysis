@@ -1,5 +1,44 @@
 ---
-title: "dplyr Verbs"
+title: "dplyr verbs"
+subtitle: "Week 2 reference for R for Health Data Analysis"
+toc: false
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Start a pipeline
+
+Run `library(tidyverse)`. Read `|>` as “then”. Run the whole pipeline together. The examples below use `survey` and the tables created in [Week 2](../02-tidyverse.qmd).
+
+| Task | Example | Result |
+|:--|:--|:--|
+| Keep rows | `filter(survey, age >= 60)` | Adults aged 60 or older |
+| Choose columns | `select(survey, id, age)` | Two columns in that order |
+| Add a column | `mutate(survey, height_m = height_cm / 100)` | Height in metres |
+| Count rows | `count(health, anaemia)` | Counts including missing values |
+| Form groups | `group_by(health, sex)` | One group per sex |
+| Summarise | `summarise(health, adults = n())` | One count for the whole table |
+| Sort rows | `arrange(health, desc(sbp))` | Highest systolic reading first |
+| Match codes | `left_join(health, education_key, by = "education")` | All adults plus matching labels |
+
+## Compare groups
+
+```r
+survey |>
+  group_by(sex) |>
+  summarise(recorded = sum(!is.na(hb_g_dl)),
+            mean_hb = mean(hb_g_dl, na.rm = TRUE),
+            .groups = "drop") |>
+  arrange(desc(mean_hb))
+```
+
+`recorded` counts adults who contribute to the mean haemoglobin concentration in g/dL.
+
+## Check your work
+
+- **Conditions.** Use `==` for equality, `&` for both conditions, `|` for either and `%in%` for a choice of values.
+- **Missing data.** Check for `NA` before a final `TRUE` in `case_when()`. Keep recorded zeros.
+- **Joins.** Check for duplicate codes, extra rows and missing labels.
+- **Percentages.** Divide by the number assessed. Round only the final result.
+
+:::

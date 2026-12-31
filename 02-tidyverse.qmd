@@ -1,41 +1,401 @@
 ---
 title: "Week 2 — The tidyverse"
-subtitle: "Filtering, grouping, summarising and cleaning data."
+subtitle: "Clean the adult survey and compare groups using counts and percentages."
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Use the pipe to select rows and columns in a sequence of steps.
+- Calculate health indicators and check how they handle missing values and exact cut-offs.
+- Match education codes to labels and check that the join preserves one row per adult.
+- Produce a sorted summary table and explain the denominator for each percentage.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow about 60 minutes for Session A and 75 minutes for Session B, including Mini-project 1. You can complete the project in a separate sitting.
+
+**Files.** Open your [Week 0 project](00-setup.qmd). Save a new script as `week-02.R` alongside the `.Rproj` file. Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in `data`. Keep the [data dictionary](data/data_dictionary.md) and [dplyr handout](handouts/03-dplyr-verbs.qmd) open.
+
+**Question for the week.** Which education group has the most adults with anaemia? Would you expect the same group to have the highest percentage? Write down your prediction.
 
 ## Lesson
 
-*To be written.*
+### Session A — Select records and create indicators
 
-## Worked Example
+#### Read the survey
 
-*To be written.*
+The **tidyverse** is a collection of R packages. You installed it in Week 0. Load it each time you start R. This week you will use `readr` to import data and `dplyr` to work with tables.
+
+```{r}
+#| label: w2-import
+#| collapse: true
+library(tidyverse)
+survey <- read_csv("data/adult_survey.csv")
+dim(survey)
+```
+
+Notice the underscore in `read_csv()`. In Week 1 you used `read.csv()`. Both read this file. The new function returns a **tibble**, a data frame that prints a compact preview. Check for 600 rows and 14 columns. A message describing the column types is normal. Lines marked `##` in this lesson show the output.
+
+#### Read the pipe as “then”
+
+The pipe `|>` passes the result on its left to the next function as its first argument. A sequence of these steps is a **pipeline**. Run the whole pipeline together. You need R 4.1 or later for this pipe.
+
+```{r}
+#| label: w2-pipe
+#| collapse: true
+survey |>
+  select(id, age, education, hb_g_dl) |>
+  head(3)
+```
+
+Start with the survey, then keep four columns, then show the first three rows. Within `select()`, use column names without `survey$`. The label `<dbl>` marks a numeric column. You can also select columns by a shared ending, for example `select(survey, ends_with("_cm"))`.
+
+#### Choose rows using conditions
+
+In Week 1 you counted 92 adults aged 60 or older. How many of them have education code 1 or 2?
+
+```{r}
+#| label: w2-filter
+#| collapse: true
+older <- survey |>
+  filter(age >= 60, education %in% c(1, 2)) |>
+  select(id, age, education, sbp, dbp)
+nrow(older)
+head(older, 3)
+```
+
+`filter()` keeps rows where the condition is `TRUE`. A comma between conditions means both must hold. The operator `%in%` checks whether a value appears in a list of permitted values. Here 48 adults meet both conditions. The original `survey` still has 600 rows.
+
+A missing comparison also drops out of a filter. To find missing results deliberately, ask for them using `is.na()`.
+
+```{r}
+#| label: w2-missing
+#| collapse: true
+survey |>
+  filter(is.na(weight_kg), !is.na(hb_g_dl)) |>
+  nrow()
+```
+
+These 28 adults have no recorded weight but do have a haemoglobin result. Removing every row with a missing weight would lose useful information for the anaemia question.
+
+#### Calculate and classify body mass index
+
+Use `mutate()` to create columns. Calculate body mass index (BMI) in kg/m² by dividing weight in kilograms by height in metres squared. The expression `height_m^2` squares the height. You can use a new column later in the same `mutate()`.
+
+```{r}
+#| label: w2-bmi
+#| collapse: true
+measured <- survey |>
+  mutate(
+    height_m = height_cm / 100,
+    bmi = weight_kg / height_m^2,
+    bmi_group = case_when(
+      is.na(bmi) ~ NA_character_,
+      bmi < 18.5 ~ "Underweight",
+      bmi < 25   ~ "Normal weight",
+      bmi < 30   ~ "Overweight",
+      TRUE       ~ "Obesity"
+    )
+  )
+```
+
+**Recoding** means turning values into new categories. In `case_when()`, each condition is followed by `~` and its label. The first matching rule wins. A BMI of exactly 25 reaches the third numerical rule. The first line reserves a missing text value, `NA_character_`, for an unknown BMI. Without it, the final `TRUE` would also catch missing values.
+
+```{r}
+#| label: w2-round
+#| collapse: true
+measured |>
+  filter(id %in% c(13, 14)) |>
+  select(id, weight_kg, height_m, bmi, bmi_group)
+```
+
+Adult 13 has no recorded weight. Adult 14 has a BMI of about 24.955, just below 25. The tibble may display it as 25.0. R used the stored value. **Classify first and round only for display.**
+
+#### Create two logical indicators
+
+Use the [Week 2 definitions and sources](data/data_dictionary.md#indicators-calculated-in-week-2). For this simulated survey, assume no pregnancy and no adjustments for smoking or elevation. The haemoglobin cut-offs are 12 g/dL for women and 13 g/dL for men. A value below the relevant cut-off meets the definition of anaemia.
+
+```{r}
+#| label: w2-indicators
+#| collapse: true
+health <- measured |>
+  mutate(
+    hb_cutoff = case_when(
+      sex == "Female" ~ 12,
+      sex == "Male"   ~ 13
+    ),
+    anaemia = hb_g_dl < hb_cutoff,
+    raised_bp = sbp >= 140 | dbp >= 90
+  )
+```
+
+The new columns are logical indicators. A comparison returns `TRUE` or `FALSE` when both values are known. A missing haemoglobin result gives `NA`. The single bar `|` means **or**. Either a systolic reading of at least 140 mmHg or a diastolic reading of at least 90 mmHg is enough, including when both are raised. This flag describes one visit. A single visit cannot establish a diagnosis of hypertension.
+
+```{r}
+#| label: w2-boundary
+#| collapse: true
+health |>
+  filter(id %in% c(5, 22, 24)) |>
+  select(id, hb_g_dl, hb_cutoff, anaemia, sbp, dbp, raised_bp)
+```
+
+For adult 5, anaemia is unknown but blood pressure can still be classified. Adult 22 has haemoglobin exactly at the cut-off, so `anaemia` is `FALSE`. Adult 24 has a diastolic reading of exactly 90, so `raised_bp` is `TRUE`.
+
+Save your script and try Exercise 2.1.
+
+### Session B — Summarise groups and join tables
+
+If you have reopened RStudio, run Session A from the beginning to recreate `health`.
+
+#### Count and summarise
+
+```{r}
+#| label: w2-count
+#| collapse: true
+health |> count(anaemia)
+```
+
+`count()` gives the number of rows for each value, including `NA`. There are 99 positive results, 471 negative results and 30 missing results. Which two counts should you add to find the number assessed?
+
+```{r}
+#| label: w2-groups
+#| collapse: true
+health |>
+  group_by(sex) |>
+  summarise(
+    adults = n(),
+    mean_sbp = mean(sbp),
+    .groups = "drop"
+  ) |>
+  arrange(desc(mean_sbp)) |>
+  mutate(mean_sbp = round(mean_sbp, 1)) |>
+  as.data.frame()
+```
+
+`group_by()` tells R to work separately within each group. `summarise()` reduces each group to one row here. Inside it, `n()` counts all rows in the group. All systolic readings are present. The last two steps round the mean to one decimal place and show it in a standard data frame so that you can see the decimal. The mean is 129.3 mmHg for men and 124.3 mmHg for women.
+
+`.groups = "drop"` removes the grouping after the calculation. `arrange()` sorts rows from low to high unless you wrap the sorting column in `desc()`.
+
+#### Replace codes with readable labels
+
+The survey uses four education codes. Create a **lookup table** with one row per code. The function `tibble()` builds a table from columns of values.
+
+```{r}
+#| label: w2-lookup
+#| collapse: true
+education_key <- tibble(
+  education = 1:4,
+  level = c("Primary or less", "Secondary",
+            "Vocational qualification", "University degree")
+)
+education_key |> count(education)
+```
+
+Each code should appear once. A **key** is the column used to match rows. Here the key is `education`. A left join keeps every row in the first table and adds matching information from the second.
+
+```{r}
+#| label: w2-join
+#| collapse: true
+labelled <- health |>
+  left_join(education_key, by = "education")
+nrow(labelled)
+n_distinct(labelled$id)
+sum(is.na(labelled$level))
+```
+
+The function `n_distinct()` counts different values. Check for 600 rows, 600 distinct adults and zero missing labels. A repeated code in the lookup table can multiply rows. An unmatched code leaves a missing label. The intervention file describes different adults, so keep it separate.
+
+Try tracing one match. Adult 1 has code 3. Run `labelled |> select(id, education, level) |> head(1)` and check that the label is “Vocational qualification”.
+
+## Worked example
+
+### What percentage of each sex group met the anaemia definition?
+
+The **denominator** is the number of adults with a known result in that group. Count everyone as well, so readers can see how many results are missing.
+
+```{r}
+#| label: w2-example
+#| collapse: true
+by_sex <- labelled |>
+  group_by(sex) |>
+  summarise(
+    adults = n(),
+    assessed = sum(!is.na(anaemia)),
+    cases = sum(anaemia, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(pct = round(100 * cases / assessed, 1))
+by_sex
+```
+
+For women, 68 of 305 assessed met the definition (22.3%). For men, 31 of 265 did (11.7%). The assessed counts add to 570, the same total as 471 negative and 99 positive results. Using 321 and 279 instead would include people whose results are unknown.
+
+`sum()` counts `TRUE` values as ones. The argument `na.rm = TRUE` skips missing values for that calculation. It leaves them in the table. If nobody in a group has a recorded result, report the percentage as unavailable.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+Try each task before opening its solution. Run each answer from the named table so that it works independently of other answers.
 
-## Common Errors and Fixes
+### Exercise 2.1 — Check the effect of rounding
 
-*To be written.*
+Using `measured`, find adults whose BMI is below 25 but would reach 25 if rounded to one decimal place. Show their identifiers and BMI to three decimal places.
 
-## Key Points
+::: {.callout-tip collapse="true" title="Solution"}
 
-*To be written.*
+```{r}
+#| label: w2-ex1
+#| collapse: true
+measured |>
+  filter(bmi < 25, round(bmi, 1) == 25) |>
+  select(id, bmi) |>
+  mutate(bmi = round(bmi, 3)) |>
+  as.data.frame()
+```
 
-## Further Reading
+The five identifiers are 14, 142, 301, 396 and 571. Here `as.data.frame()` avoids the tibble’s abbreviated display. All five belong below the cut-off.
 
-*Open-access links only.*
+:::
+
+### Mini-project 1 — A survey summary
+
+Use `labelled` for Exercises 2.2 to 2.6. Write one pipeline per question in `week-02.R`. Add a short comment beginning with `#` above each pipeline to record your finding. Save the final table as `by_education` and write a two-sentence interpretation in your script. Reopen the project and run the script from the start to recreate your table for Week 3.
+
+### Exercise 2.2 — Rank the groups
+
+Among adults aged 60 or older, show the number of adults and mean systolic pressure by education level. Sort from highest to lowest mean.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w2-ex2
+#| collapse: true
+labelled |>
+  filter(age >= 60) |>
+  group_by(level) |>
+  summarise(adults = n(), mean_sbp = mean(sbp), .groups = "drop") |>
+  arrange(desc(mean_sbp)) |>
+  mutate(mean_sbp = round(mean_sbp, 1)) |>
+  as.data.frame()
+```
+
+The vocational qualification group has the highest mean, about 141.5 mmHg among 19 adults. The four group sizes add to 92.
+
+:::
+
+### Exercise 2.3 — Count raised readings
+
+Among adults aged 60 or older, what percentage of each sex group had raised blood pressure at the visit? Include the counts.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w2-ex3
+#| collapse: true
+labelled |>
+  filter(age >= 60) |>
+  group_by(sex) |>
+  summarise(adults = n(), raised = sum(raised_bp), .groups = "drop") |>
+  mutate(pct = round(100 * raised / adults, 1))
+```
+
+Both readings are complete. The figures are 20 of 45 women (44.4%) and 30 of 47 men (63.8%).
+
+:::
+
+### Exercise 2.4 — Find the five highest values
+
+Show the five highest recorded BMI values with their identifiers and categories. Sort equal values by ascending identifier.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w2-ex4
+#| collapse: true
+labelled |>
+  filter(!is.na(bmi)) |>
+  arrange(desc(bmi), id) |>
+  select(id, bmi, bmi_group) |>
+  head(5)
+```
+
+The identifiers in order are 248, 12, 377, 250 and 254. R sorted the unrounded values.
+
+:::
+
+### Exercise 2.5 — Compare medians
+
+Report median weekly activity by sex. Keep recorded zeros and show how many adults contributed.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w2-ex5
+#| collapse: true
+labelled |>
+  group_by(sex) |>
+  summarise(
+    recorded = sum(!is.na(activity_min_week)),
+    minutes = median(activity_min_week, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  as.data.frame()
+```
+
+The median was 128.5 minutes per week for women (308 records) and 144.5 for men (262 records).
+
+:::
+
+### Exercise 2.6 — Compare counts and percentages
+
+Return to your prediction. For each education level, show the total, the number assessed, the number with anaemia and the percentage among those assessed. Sort by percentage and explain why the two rankings differ.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w2-ex6
+#| collapse: true
+by_education <- labelled |>
+  group_by(level) |>
+  summarise(
+    adults = n(),
+    assessed = sum(!is.na(anaemia)),
+    cases = sum(anaemia, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  mutate(pct = 100 * cases / assessed) |>
+  arrange(desc(pct)) |>
+  mutate(pct = round(pct, 1))
+by_education
+```
+
+The secondary group had the most cases, 30 of 218 assessed (13.8%). The vocational qualification group had fewer cases but the highest percentage, 23 of 111 (20.7%), because its denominator was smaller.
+
+Check that the table accounts for 600 adults, 570 assessments and 99 cases. These comparisons describe the simulated survey. They do not establish that education affects haemoglobin.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| R cannot find `read_csv()`. | Run `library(tidyverse)` in the current session. |
+| The Console shows `+`. | Check for a final pipe with no next step or an unclosed bracket. Press Esc and rerun the complete pipeline. |
+| A column is missing. | Check `names(survey)` and any earlier `select()`. |
+| A group mean returns `NA`. | Count missing values. If appropriate, use `na.rm = TRUE` and report the number measured. |
+| A join increases the row count. | Run `count(education_key, education)`. Resolve duplicate keys before joining again. |
+
+## Key points
+
+- Filter rows and select columns according to the question.
+- Keep the original measurements and classify unrounded values.
+- Check missing results and exact cut-offs.
+- Check row counts, distinct identifiers and unmatched labels after a join.
+- Report percentages with their numerators and denominators.
+
+## Further reading
+
+- [Introduction to dplyr](https://dplyr.tidyverse.org/articles/dplyr.html) reviews the main verbs.
+- [R for Data Science, chapter 3](https://r4ds.hadley.nz/data-transform.html) provides more practice with pipelines.
+- [Mutating joins](https://dplyr.tidyverse.org/reference/mutate-joins.html) explains how duplicate and unmatched keys affect the result.
