@@ -1,5 +1,89 @@
 ---
-title: "Quarto Report Template"
+title: "Quarto report template"
+subtitle: "Week 5 reference for R for Health Data Analysis"
+toc: false
+engine: markdown
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Start a report
+
+Save `report.qmd` beside your `data` folder. Use the download or copy the whole block into a blank Quarto document. Open it in RStudio with `data/adult_survey.csv` in place and select **Render**.
+
+<a id="get-report" class="btn btn-primary mb-2 d-print-none" download="report.qmd" hidden>Download report.qmd</a>
+
+::: {#starter}
+
+````text
+---
+title: "Anaemia in the simulated survey"
+format:
+  html:
+    embed-resources: true
+---
+
+## Question
+
+What percentage of adults with a haemoglobin result had anaemia?
+
+```{r}
+#| label: prepare
+#| include: false
+library(tidyverse)
+survey <- read_csv("data/adult_survey.csv") |>
+  mutate(cutoff = if_else(sex == "Female", 12, 13),
+         anaemia = hb_g_dl < cutoff)
+assessed <- survey |> filter(!is.na(anaemia))
+cases <- sum(assessed$anaemia)
+pct <- round(100 * cases / nrow(assessed), 1)
+```
+
+## Results
+
+Of `r nrow(assessed)` adults assessed, `r cases` (`r pct`%) had anaemia.
+
+```{r}
+#| label: by-sex
+#| echo: false
+groups <- assessed |> group_by(sex) |>
+  summarise(adults = n(), cases = sum(anaemia),
+            percent = round(100 * mean(anaemia), 1))
+knitr::kable(groups, caption = "Anaemia among assessed adults")
+```
+
+## Interpretation
+
+The percentage describes adults with a recorded result.
+We cannot classify the `r nrow(survey) - nrow(assessed)` missing results.
+````
+
+:::
+
+<script>
+(() => {
+  const code = document.querySelector("#starter pre code");
+  const link = document.querySelector("#get-report");
+  if (code && link) {
+    link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(code.textContent);
+    link.hidden = false;
+  }
+})();
+</script>
+
+<style>
+#starter pre {padding: .9rem; border-left: 3px solid #32806b; white-space: pre-wrap; overflow-wrap: anywhere;}
+#starter pre code {white-space: inherit; overflow-wrap: inherit;}
+@media print {
+  #starter pre {padding: 4pt 8pt; margin: 4pt 0; line-height: 1.12; font-size: 9pt;}
+  #starter pre code {font-size: 9pt; line-height: 1.12;}
+  #get-report {display: none !important;}
+}
+</style>
+
+## Adapt and check
+
+Add your name and describe the classification rule. Give each chart a unique label, units and alternative text. Check that the counts agree with the table. Render again after restarting R.
+
+:::
+

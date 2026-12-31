@@ -1,41 +1,389 @@
 ---
 title: "Week 5 — Reproducible reports and AI-assisted coding"
-subtitle: "Quarto reports, and using AI coding tools while checking their output."
+subtitle: "Write a Quarto report and test an AI coding suggestion before using it."
+lightbox: true
+format:
+  html:
+    fig-width: 7
+    fig-height: 3.5
+    fig-dpi: 150
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Render a Quarto document containing text, calculated results, a table and figures.
+- Identify and remove confidential details before requesting coding help.
+- Write a coding request that specifies the population, variables and missing values.
+- Find a plausible error using a small example and an independent calculation.
+- Document what you checked and prepare a reproducible capstone draft.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow 60 minutes for Session A, 75 minutes for Session B and 45 minutes to adapt the report to your project.
+
+**Files.** Open your [Week 0 project](00-setup.qmd). Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in `data`. You need RStudio, Quarto and the Week 0 packages, including `tidyverse`, `knitr` and `rmarkdown`. All exercises work without an artificial intelligence (AI) account, an access key or a subscription.
+
+**Question for the week.** Two reports using the same survey give 16.5% and 17.4% for anaemia. Both count 99 cases. Which percentage describes adults with a recorded haemoglobin result? Write down what you would divide by before reading on.
 
 ## Lesson
 
-*To be written.*
+### Session A — Build a report that runs again
 
-## Worked Example
+#### Render your first draft
 
-*To be written.*
+A **reproducible report** lets someone else run the same analysis from the source files. R Markdown, the older format, uses `.Rmd` files and the **Knit** button. This course uses Quarto, which combines prose, R commands and their output in a `.qmd` document. To **render** means to run the code and produce the finished document.
+
+1. Open the [Quarto report template](handouts/06-quarto-report-template.qmd). Download `report.qmd` and move it alongside your `.Rproj` file, one level above `data`.
+2. Open `report.qmd` in RStudio. Select **Source** to see the plain text and the code together. If you copied the template instead, choose **File → New File → Quarto Document** and replace all the sample text.
+3. Select **Render**. Open `report.html` and find the question, the sentence with three calculated numbers and the table. Make edits in `report.qmd`.
+
+The lines between the two sets of three dashes form the **YAML header**, which holds document settings. The indentation places `embed-resources: true` under `html`. This keeps the charts and styling inside the HTML file. Readers need the source and data to rerun the analysis.
+
+#### Read the source
+
+**Markdown** is a way to format plain text. Two hash signs followed by a space start a section. Place two asterisks on each side of a word for bold text. Leave a blank line between paragraphs.
+
+An **R chunk** is a block of code. In the template, it begins with three backticks and `{r}` and ends with three backticks. Lines beginning with `#|` set options for that chunk.
+
+| Option | What it does |
+|:--|:--|
+| `label: prepare` | Names the chunk. Give each chunk a different label. |
+| `include: false` | Runs the code and hides the entire chunk in the report. |
+| `echo: false` | Hides the commands while keeping the output. |
+| `message: false` | Hides messages such as package startup information. |
+| `fig-width: 7` | Sets the figure width to seven inches. |
+
+Keep warnings visible while developing your analysis. Resolve the cause before deciding whether to hide a warning.
+
+#### Follow a number from the file to the sentence
+
+Use a separate script called `week-05.R` for the checks in this lesson. Keep draft code in the script until you have checked it. Run this preparation code in your script even if you have already rendered the report.
+
+```{r}
+#| label: w5-prepare
+#| collapse: true
+library(tidyverse)
+survey <- read_csv("data/adult_survey.csv") |>
+  mutate(cutoff = if_else(sex == "Female", 12, 13),
+         anaemia = hb_g_dl < cutoff)
+assessed <- survey |> filter(!is.na(anaemia))
+cases <- sum(assessed$anaemia)
+pct <- round(100 * cases / nrow(assessed), 1)
+nrow(survey)
+nrow(assessed)
+cases
+pct
+```
+
+Use the [Week 2 definitions](data/data_dictionary.md#indicators-calculated-in-week-2) for this simulated survey. A reading exactly at its cut-off falls outside the case definition. A missing reading leaves the classification unknown.
+
+In the template, find the sentence beginning with “Of”. Each pair of single backticks encloses **inline R**, a short expression beginning with the letter `r` and a space. Quarto replaces each expression with its value. The sentence should read “Of 570 adults assessed, 99 (17.4%) had anaemia.”
+
+```{r}
+#| label: w5-table
+#| collapse: true
+groups <- assessed |> group_by(sex) |>
+  summarise(adults = n(), cases = sum(anaemia),
+            percent = round(100 * mean(anaemia), 1))
+groups
+```
+
+The template passes `groups` to `knitr::kable()` to create a formatted table. The two colons select a function from a named package. Check that 305 + 265 gives 570 and 68 + 31 gives 99. Averaging the two percentages would give both groups equal weight despite their different sizes.
+
+#### Add a figure to the report
+
+In `report.qmd`, insert a new R chunk just before **Interpretation** by copying the entire `by-sex` chunk, including both lines of backticks. Keep the opening and closing backticks. Between them, replace the R commands with the code below.
+
+```{r}
+#| label: w5-percentage
+#| collapse: true
+#| fig-alt: "Anaemia was recorded for 22.3% of women and 11.7% of men with a haemoglobin result."
+ggplot(groups, aes(sex, percent)) +
+  geom_col(fill = "#126452", width = 0.6) +
+  geom_text(aes(label = paste0(percent, "%")), vjust = -0.5) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
+  labs(x = "Recorded sex", y = "Adults with anaemia (%)",
+       caption = "Simulated survey. Only adults with a recorded result are included.") +
+  theme_classic(base_size = 12)
+```
+
+Change the copied label to `#| label: chart-sex`. Keep `#| echo: false` and add `#| fig-alt: "Anaemia was recorded for 22.3% of women and 11.7% of men assessed."` above the R commands. **Alternative text** conveys the chart’s message to readers using a screen reader. Update it if the results change. Render and compare both bars with the table.
+
+### Session B — Ask for code and check the answer
+
+#### Protect participants before using AI
+
+::: {.callout-warning title="Free AI services and participant confidentiality"}
+
+On the Gemini API free tier, Google may use your prompts, code, files and generated responses to train or improve AI models. Human reviewers may also read them. [Google’s terms](https://ai.google.dev/gemini-api/terms#unpaid-services) describe regional exceptions. **Do not submit personal, sensitive or confidential information.**
+
+:::
+
+For your own research, decide what you may share **before** opening an AI tool.
+
+- **Check permission.** Review participant consent, ethics approval, data sharing agreements and institutional policy. If permission is unclear, keep the data local and ask the person responsible for the study.
+- **Remove identifiers.** Work on a copy. Remove names, participant IDs, contact details and record numbers. Exact dates, locations and rare conditions can identify someone in combination. Removing names alone does not guarantee anonymity.
+- **Check the surrounding material.** Remove confidential details from comments, file paths, screenshots and error messages. The [gander add-in](https://simonpcouch.github.io/gander/articles/gander.html) can send surrounding code and information about objects in your R session. Start a separate project, restart R and check the Environment pane before using it.
+
+**Example.** To ask for a percentage, describe the column and its possible values. Keep the participant records on your computer. Review the suggested code, then run it locally in your research project without invoking the add-in there.
+
+#### Write a request someone can test
+
+A **prompt** is an instruction to an AI tool. “Calculate anaemia prevalence” leaves the denominator unclear. The following prompt specifies the calculation without sharing any participant records.
+
+**Practice prompt**
+
+My R table `survey` has one row per adult. The column `anaemia` contains `TRUE`, `FALSE` or `NA`. Using dplyr, return the number assessed, the number with anaemia and the percentage among those assessed. Exclude missing results from the denominator. Round only the final percentage to one decimal place. Explain how you counted each group. Include a test with one case, one non-case and one missing result.
+
+Before running a reply, read every line. Check column names with `names(survey)` and look up unfamiliar functions in RStudio Help. Reject unexpected requests to upload files, delete data or install unrelated software.
+
+#### Practical AI integration with Gemini in RStudio
+
+Use **gander** and **ellmer** to request R code from Gemini in RStudio. The Gemini API requires users to be at least 18. If you cannot use it, follow the [worked example](#worked-example).
+
+**1. Create an API key**
+
+Sign in to [Google AI Studio](https://aistudio.google.com/apikey) and open **API keys**. If Google has already created a key for you, copy it. Otherwise, select **Create API key**, choose a project and copy the new key. Complete any verification Google requests.
+
+New accounts start on the free tier. Leave billing off for this exercise. If you use an existing project, check its billing status first to avoid unexpected charges.
+
+**2. Store your key privately**
+
+Run `install.packages(c("gander", "ellmer", "usethis"))` once in the RStudio Console. Restart R and run `usethis::edit_r_environ()`. In the settings file that opens, add `GEMINI_API_KEY=your_key_here`, replacing the placeholder with your key. Save, close the file and restart R. Never share your key in a prompt, script, report or repository.
+
+**3. Check that R can find the key**
+
+Run these lines in the Console. They check for keys without displaying them.
+
+```r
+nzchar(Sys.getenv("GEMINI_API_KEY"))
+nzchar(Sys.getenv("GOOGLE_API_KEY"))
+```
+
+Expect `TRUE` then `FALSE`. If the first result is `FALSE`, check the saved entry and restart R. If the second is `TRUE`, [ellmer](https://ellmer.tidyverse.org/reference/chat_google_gemini.html) may use that other key first. Check which project it belongs to before proceeding.
+
+**4. Connect gander to Gemini Flash**
+
+Run this code in the Console at the start of each R session in which you want to use Gemini.
+
+```r
+options(gander.chat = ellmer::chat_google_gemini(
+  model = "gemini-3.6-flash"
+))
+getOption("gander.chat")$get_model()
+```
+
+The last line should display `gemini-3.6-flash`. It checks the local setting without sending a prompt.
+
+**5. Try the practice prompt**
+
+Open a blank script in the separate project. Select **Tools → Modify Keyboard Shortcuts**, search for **gander** and assign an unused shortcut. With the cursor in the script, press the shortcut and enter the practice prompt. Read the suggested code and check which rows it counts before running it.
+
+**Usage limits and paid models**
+
+If you reach the free limit, wait for it to reset or continue with the worked example. For higher limits or access to paid models, enable [API billing](https://ai.google.dev/gemini-api/docs/billing). Check [Google’s pricing](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.6-flash) first. Charges depend on the model and how much you use it.
+
+## Worked example
+
+### Why does the percentage change?
+
+The suggestion below is a deliberately flawed teaching example. You can check it without contacting a model. Read the code before running it.
+
+```{r}
+#| label: w5-candidate
+#| collapse: true
+candidate <- survey |>
+  summarise(cases = sum(anaemia, na.rm = TRUE),
+            assessed = n(),
+            percent = round(100 * cases / assessed, 1))
+candidate
+```
+
+The code runs and gives 16.5%. The argument `na.rm = TRUE` applies only to `sum()`. The function `n()` still counts all 600 rows. The 30 adults with unknown status remain in the denominator.
+
+#### Try three records
+
+One case, one non-case and one unknown result give one case among two assessed adults. Predict the two percentages before you run the code.
+
+```{r}
+#| label: w5-small
+#| collapse: true
+tiny <- tibble(anaemia = c(TRUE, FALSE, NA))
+tiny |>
+  summarise(all_rows = n(),
+            assessed = sum(!is.na(anaemia)),
+            cases = sum(anaemia, na.rm = TRUE),
+            original = 100 * cases / all_rows,
+            revised = 100 * cases / assessed)
+```
+
+The original calculation gives 33.3% when rounded. The revision gives 50%. A test with no missing results would have missed the error.
+
+#### Check the answer independently
+
+Use a frequency table to check the counts without repeating the original calculation. Include missing values explicitly.
+
+```{r}
+#| label: w5-check
+#| collapse: true
+tally <- table(survey$anaemia, useNA = "always")
+tally
+verified <- survey |>
+  summarise(assessed = sum(!is.na(anaemia)),
+            cases = sum(anaemia, na.rm = TRUE),
+            percent = round(100 * cases / assessed, 1))
+verified
+stopifnot(verified$assessed == tally["FALSE"] + tally["TRUE"],
+          verified$cases == tally["TRUE"],
+          verified$percent == pct)
+```
+
+The table gives 471 non-cases, 99 cases and 30 unknown results. The correct denominator is 570. The percentage is 17.4%. The template already uses the correct denominator.
+
+`stopifnot()` checks statements that must be true. It stays silent when they pass and stops execution when a check fails. A successful check confirms only the conditions you specified. The same wrong cut-off could still affect both calculations.
+
+**Record your decision.** “I checked a suggested percentage against three test records and a frequency table. The suggestion included missing results in the denominator. I kept the calculation based on assessed adults.” If you used a live tool, record the tool, model if known, date and purpose. State which changes you accepted and why.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+Try each exercise before opening its solution. Keep experiments in your script. Add the verified results to the report.
 
-## Common Errors and Fixes
+### Exercise 5.1 — Make a sentence update
 
-*To be written.*
+Add a sentence to the report giving the total sample and the number missing a haemoglobin result. Calculate both numbers inline. Render and check the sentence.
 
-## Key Points
+::: {.callout-tip collapse="true" title="Solution"}
 
-*To be written.*
+Use the expression `nrow(survey)` for the total and `sum(is.na(survey$hb_g_dl))` for the missing count. Follow the backtick pattern in the template. Check the expected values in your script.
 
-## Further Reading
+```{r}
+#| label: w5-missing
+#| collapse: true
+nrow(survey)
+sum(is.na(survey$hb_g_dl))
+```
 
-*Open-access links only.*
+The survey included 600 adults. Thirty had no haemoglobin result.
+
+:::
+
+### Exercise 5.2 — Test a boundary
+
+A suggestion replaces `<` with `<=`. Test values just below, exactly at and above 12 g/dL, plus a missing value. How many survey classifications would change?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w5-boundary
+#| collapse: true
+test_hb <- c(11.9, 12, 12.1, NA)
+test_hb < 12
+test_hb <= 12
+survey |> filter(hb_g_dl == cutoff) |> count(sex)
+```
+
+Only 11.9 meets the strict rule. The missing value remains unknown. Including the boundary would add seven women and two men to the case count. Keep `<`.
+
+:::
+
+### Exercise 5.3 — Improve a prompt
+
+A colleague plans to attach a spreadsheet with participant IDs and clinic notes to request a graph. What should they share instead? Request haemoglobin distributions by sex and give one check.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+Keep the spreadsheet local. Describe the relevant columns in a separate session.
+
+“Use `assessed` to draw separate histograms of `hb_g_dl` by `sex` with ggplot2. Use bins 0.5 g/dL wide, identical axes and a count of adults on the vertical axis. Return the R code and explain which rows enter each panel.”
+
+```{r}
+#| label: w5-hist
+#| collapse: true
+#| fig-alt: "Haemoglobin values cluster around 13 g/dL for women and 14.5 g/dL for men. The distributions overlap."
+ggplot(assessed, aes(hb_g_dl)) +
+  geom_histogram(binwidth = 0.5, fill = "#245D84", colour = "white") +
+  facet_wrap(~ sex, nrow = 1) +
+  labs(x = "Haemoglobin (g/dL)", y = "Adults") +
+  theme_bw(base_size = 12)
+```
+
+Run `assessed |> count(sex)` to check that the chart uses the same 305 and 265 adults as the table. Add this chart to the report with a new chunk label and alternative text.
+
+:::
+
+### Exercise 5.4 — Check an interpretation
+
+A suggested caption says “Being female caused anaemia.” Use the [Week 4 comparison](04-inference.qmd#compare-two-percentages) to replace it with a descriptive statement and a limitation.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w5-gap
+#| collapse: true
+counts <- table(assessed$sex, assessed$anaemia)
+counts
+gap <- prop.test(counts[, "TRUE"], rowSums(counts), correct = FALSE)
+round(100 * gap$conf.int, 1)
+```
+
+Among assessed adults, 22.3% of women and 11.7% of men met the definition. The difference was 10.6 percentage points (95% confidence interval 4.5 to 16.7). The classification uses different cut-offs by sex. This single-visit survey cannot establish a cause.
+
+:::
+
+### Exercise 5.5 — Prepare your capstone draft
+
+Choose a question and a course dataset. Include a description of the sample, a table and three charts. Explain what each chart adds. Write a conclusion, one limitation and a short note on how you checked the code.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+For the survey example, add a third chart showing whether the pattern holds within two age groups. The split at 45 is a teaching choice. Recalculate the denominator in each group.
+
+```{r}
+#| label: w5-age
+#| collapse: true
+#| fig-alt: "The percentage with anaemia is higher for women in both age groups. Each point represents one sex and age group."
+bands <- assessed |>
+  mutate(age_group = if_else(age < 45, "21–44", "45–65")) |>
+  group_by(age_group, sex) |>
+  summarise(adults = n(), cases = sum(anaemia),
+            percent = 100 * cases / adults, .groups = "drop")
+bands
+ggplot(bands, aes(percent, sex)) +
+  geom_point(size = 3, colour = "#126452") +
+  facet_wrap(~ age_group) +
+  expand_limits(x = 0) +
+  labs(x = "Adults with anaemia (%)", y = "Recorded sex") +
+  theme_bw(base_size = 12)
+```
+
+The table gives the denominators. The bars compare overall percentages, the histograms show the underlying measurements and the points compare percentages within age groups. Women had a higher percentage in both age groups. These simulated results cannot estimate prevalence in a real population.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| The Console works but Render fails. | Load every package and create each object before its first use in the document. |
+| R cannot find the file. | Check that `report.qmd` sits beside `data` and that the filename matches. |
+| A chunk label is duplicated. | Rename the copied chunk. |
+| The report shows backticks or R text. | Check the opening and closing marks in Source mode. |
+| The add-in fails. | Continue with the prepared example. Check the model, account and key settings privately. |
+
+## Key points
+
+- Specify the question and denominator before requesting code.
+- Test a missing value and an exact boundary.
+- Check calculations separately from written conclusions.
+- Keep participant records, confidential details and credentials out of AI requests.
+- Restart R and render the whole draft. Keep the source, data and HTML output for Week 6.
+
+## Further reading
+
+- [Hello, Quarto](https://quarto.org/docs/get-started/hello/rstudio.html) introduces the RStudio workflow.
+- [Quarto computations](https://quarto.org/docs/get-started/computations/rstudio.html) covers chunk options, figures and inline results.
+- [Getting started with gander](https://simonpcouch.github.io/gander/articles/gander.html) explains the information sent with a request.
+- [Summarising groups](https://dplyr.tidyverse.org/reference/summarise.html) explains how dplyr calculates summary values.
+

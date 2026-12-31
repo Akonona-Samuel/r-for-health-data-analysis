@@ -9,7 +9,7 @@ How does blood pressure vary with age? How much did weight change over 12 weeks,
 
 ::: {.callout-note}
 ## Course in development
-The setup guide, both datasets and Weeks 1 to 4 are available. Weeks 5 and 6 are in preparation.
+The setup guide, both datasets and Weeks 1 to 5 are available. Week 6 is in preparation.
 :::
 
 ## What you will learn
