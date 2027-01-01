@@ -1,5 +1,6 @@
 knitr
 rmarkdown
 tidyverse
+readxl
 palmerpenguins
 broom

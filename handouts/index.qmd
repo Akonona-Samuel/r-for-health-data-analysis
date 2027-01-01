@@ -11,3 +11,6 @@ One-page summaries to print or keep open while you work.
 5. [Which test?](05-which-test.qmd)
 6. [Quarto report template](06-quarto-report-template.qmd)
 7. [Capstone rubric and template](07-capstone-rubric-and-template.qmd)
+8. [Glossary](08-glossary.qmd)
+9. [Getting unstuck in R](09-getting-unstuck.qmd)
+10. [Import Excel data and save a CSV](10-excel-and-csv.qmd)

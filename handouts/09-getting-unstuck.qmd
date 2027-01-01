@@ -1,0 +1,51 @@
+---
+title: "Getting unstuck in R"
+subtitle: "Find the first error and test a small example"
+toc: false
+engine: markdown
+---
+
+::: {.quick-reference}
+
+## 1. Read the first message
+
+An **error** stops the command. A **warning** means R may have produced a result that needs checking. If you see several errors, start with the first. Later commands may depend on a step that failed.
+
+Suppose you run `mean(minutes_week)` and see the following message.
+
+```text
+Error: object 'minutes_week' not found
+```
+
+R looked for an object called `minutes_week`. Check the spelling and capital letters. If you saved the values as `minutes`, use `mean(minutes)`. If the name is correct, run the line that created the object first.
+
+## 2. Check the likely cause
+
+| What you see | What to try |
+|:--|:--|
+| `+` instead of `>` | R is waiting for more input. Press **Esc** in RStudio. Check for an open quote, bracket or unfinished pipe. |
+| `could not find function` | Check the spelling. Load the package, for example `library(dplyr)` for `mutate()`. |
+| `cannot open the connection` | Read the warning too. For a local file, check `getwd()` and `list.files("data")`. |
+| A column is missing | Run `names(survey)` and compare the spelling with your code. |
+| A mean is `NA` | Count missing entries with `sum(is.na(x))`. Decide which observations belong in the calculation. |
+
+## 3. Make a small reproducible example
+
+Use the fewest lines someone else can run to see the same problem. Start a fresh R session and try these values.
+
+```r
+minutes <- c(30, 0, NA)
+mean(minutes)
+sum(is.na(minutes))
+mean(minutes, na.rm = TRUE)
+```
+
+The first mean is `NA`. One entry is missing. The last mean is 15 because the recorded zero counts. If you expected 30, revisit the denominator.
+
+## 4. Search or ask for help
+
+Use `?mean` in the Console to read the help page. For an online search, combine the function name with the relevant part of the message, such as `R mean object not found`.
+
+For a course error, [report a problem on GitHub](https://github.com/Akonona-Samuel/r-for-health-data-analysis/issues). Give the week, section, expected result, actual result and a [small example](https://reprex.tidyverse.org/articles/learn-reprex.html). Include your R version from `R.version.string`. Issues are public. Remove names, confidential records, private paths and API keys before posting.
+
+:::

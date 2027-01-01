@@ -3,11 +3,19 @@ title: "Week 0 — Setup"
 subtitle: "Install R and RStudio, organise the course files and check that R can read them."
 ---
 
-Allow about **30 to 45 minutes**, plus download time. You need a computer, an internet connection and permission to install software. If you already use RStudio, start with step 2.
+Allow about **30 to 45 minutes**, plus download time. If you already use RStudio, check your R version in step 1 before creating your project.
+
+**If you cannot install software**, sign in to [Posit Cloud](https://posit.cloud/) and choose **New Project → New RStudio Project**. The [free plan](https://posit.co/solutions/education-research) includes 25 compute hours a month, 1 GB of memory and up to 25 projects. You need an internet connection while you work. Use the same cloud project each week.
+
+**If internet access is costly**, use a shared computer with R, RStudio and the course packages installed. Download both CSV files and save or print the lessons while connected. You can run the examples locally without a continuous connection. Keep a copy of your work and sign out when you finish.
+
+For unfamiliar terms, see the [Glossary](handouts/08-glossary.qmd). If a command fails, see [Getting unstuck in R](handouts/09-getting-unstuck.qmd).
 
 ## 1. Install R, then RStudio
 
-**R** runs your calculations. **RStudio Desktop** is the program you will use to write, save and run R commands. Install them in this order.
+**R** runs your calculations. **RStudio Desktop** is the program you will use to write, save and run R commands. Install the latest stable version of R. The `|>` pipe used from Week 2 requires [R 4.1 or later](https://stat.ethz.ch/R-manual/R-devel/library/base/html/pipeOp.html). For the Week 5 Gemini integration, [gander requires R 4.3 or later](https://cran.r-project.org/package=gander).
+
+To check an existing installation, enter `R.version.string` in the RStudio Console. If you created a project in Posit Cloud, skip the desktop installation and start at [Find your way around RStudio](#rstudio-panes).
 
 1. Download R from the Comprehensive R Archive Network (CRAN). Choose the instructions for your computer below.
 2. Install the free, open-source version of [RStudio Desktop](https://docs.posit.co/ide/user/download.html) for your operating system.
@@ -48,13 +56,15 @@ The answer is `5`. In this course, lines beginning with `##` show R’s output. 
 
 An RStudio **project** keeps related files in one folder. When you open the project, R starts looking for files in that folder. This starting point is called the **working directory**.
 
+**In Posit Cloud**, open your existing project and go straight to the third instruction below. On your computer, follow all three instructions.
+
 1. Select **File → New Project → New Directory → New Project**.
 2. Enter `health-analysis` as the directory name. Choose a location you can find again, such as Documents, and select **Create Project**.
 3. In the **Files** pane, choose **New Folder**. Name it `data` in lower case.
 
 If you already have the course files in an extracted folder, choose **File → New Project → Existing Directory** instead. Select the folder that contains `data`. Continue to step 4 if both data files are already there.
 
-To return to your work later, open the file ending in `.Rproj`. Run this command to see your working directory.
+To return to your work later, open the file ending in `.Rproj` or reopen your project in Posit Cloud. Run this command to see your working directory.
 
 ```{r}
 #| label: setup-location
@@ -63,11 +73,11 @@ To return to your work later, open the file ending in `.Rproj`. Run this command
 getwd()
 ```
 
-The exact path depends on your computer. It should end with your project folder name. You can now refer to files by their location within the project.
+The exact path depends on your computer. On a desktop it should end with your project folder name. The path in Posit Cloud may look different. You can now refer to files by their location within the project.
 
 ## 3. Save the two datasets
 
-A **CSV file** stores a table as text, with commas separating the columns. Download both files and move them from Downloads into your project's `data` folder. Keep the filenames exactly as shown.
+A **CSV file** stores a table as text, with commas separating the columns. Download both files. On your computer, move them into the project’s `data` folder. In Posit Cloud, open `data` in the **Files** pane and select **Upload** to [upload each file](https://docs.posit.co/cloud/guide/data/). Keep the filenames exactly as shown.
 
 - [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} contains one visit per adult.
 - [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"} contains two visits per adult, recorded on the same row.
@@ -79,12 +89,12 @@ If a file opens as text in your browser, right-click its link and choose **Save 
 A **package** adds tools or datasets to R. Run the following command once in the Console. Copy the entire line, including the quotation marks. The first installation may take several minutes.
 
 ```r
-install.packages(c("tidyverse", "palmerpenguins", "broom", "knitr", "rmarkdown"))
+install.packages(c("tidyverse", "readxl", "palmerpenguins", "broom", "knitr", "rmarkdown"))
 ```
 
 If R asks you to choose a CRAN mirror, select a download server near you. If it asks to create a personal library, you can accept. This is a folder where R stores your packages.
 
-The `tidyverse` provides tools for working with tables and charts. The other packages provide practice data, organise statistical results and help create reports. In Week 5 you will use [Quarto](https://quarto.org/docs/get-started/hello/rstudio.html) to combine text, code and results in one document.
+The `tidyverse` provides tools for working with tables and charts. The `readxl` package reads Excel workbooks. The other packages provide practice data, organise statistical results and help create reports. In Week 5 you will use [Quarto](https://quarto.org/docs/get-started/hello/rstudio.html) to combine text, code and results in one document.
 
 Load the tidyverse for the current session.
 
@@ -98,7 +108,7 @@ You may see a list of packages and messages about functions with the same name. 
 
 ## 5. Save and run a check
 
-Select **File → New File → R Script**. A script saves the commands you want to run again. Save it as `setup_check.R` in the project folder alongside the `.Rproj` file.
+Select **File → New File → R Script**. A script saves the commands you want to run again. Save it as `setup_check.R` in the project folder beside the `data` folder.
 
 Type these two lines in the script. Select both and click **Run**. The keyboard shortcut is **Ctrl+Enter** on Windows or Linux and **Command+Return** on a Mac.
 

@@ -21,7 +21,11 @@ By the end of this week, you should be able to do the following.
 
 ## Before you start
 
-**Time.** Allow 90 minutes per session and 30 minutes for the short analysis. The logistic regression section and Exercise 4.4 are optional.
+Keep the [Glossary](handouts/08-glossary.qmd) open as you work.
+
+**Time.** Allow 90 minutes per session and 30 minutes for the short analysis. **Week 4 may take two weeks.** If these ideas are new, study Session A in the first week and Session B in the second.
+
+**First time through.** Keep the checks on the study design, group sizes and graphs. You can skip the “Going further” boxes, the detailed Q–Q plots, Cook’s distance, logistic regression and Exercise 4.4. The worked example runs without them.
 
 **Files.** Open your RStudio project. Save a new script as `week-04.R`. You need [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"}, [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"} and the tidyverse. The statistical functions come with R. Keep [Which test?](handouts/05-which-test.qmd) open.
 
@@ -81,6 +85,14 @@ ggplot(active, aes(activity_min_week)) +
 
 Among 570 responses, activity ranged from 0 to 842 minutes. The long right tail pulls the mean (157.3) above the median (135.5). For this skewed distribution, report the median and the middle half, 74.25 to 212 minutes (IQR 137.75). The 30 missing responses are separate from recorded zeros.
 
+::: {.callout-note collapse="true" title="Going further — Comparing ranks"}
+
+Suppose you want to compare activity across education groups. A few adults reported very high values. One approach is to put the recorded values in order and compare their positions, called **ranks**.
+
+For two independent groups, consider the [Wilcoxon rank-sum test](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html). For all four education groups, consider the [Kruskal–Wallis test](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kruskal.test.html). Plot each group first. Differences in shape or spread can affect the result, so a difference in ranks alone does not establish a difference in medians.
+
+:::
+
 #### Read a test result
 
 **Inference** uses a sample to estimate a quantity in a wider population under stated assumptions. Here both datasets are simulated. All conclusions concern the simulated setting.
@@ -90,6 +102,14 @@ Suppose we compare mean systolic blood pressure in women and men. The **null hyp
 - The **effect size** describes the magnitude, here a mean difference in mmHg.
 - A **95% confidence interval** (CI) shows a range of values compatible with the data and model. In repeated samples under the assumptions, about 95% of intervals calculated this way would contain the true value.
 - The **p-value** answers a question. If the null hypothesis and model assumptions hold, how likely is a test result at least as extreme as this one? A small p-value gives evidence against the null. It cannot tell you the size of the difference or the probability that the null is true.
+
+::: {.callout-note collapse="true" title="Going further — Sample size and power"}
+
+Before collecting data, decide what size of difference would matter. **Power** is the probability that a test will detect a specified difference if it exists, given the study design and assumptions.
+
+For example, detecting a small difference in mean blood pressure usually requires more adults than detecting a large one. A [sample size calculation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.t.test.html) for two means also needs an estimate of the spread, the chosen significance level and the desired power. Once you have results, use the confidence interval to judge precision.
+
+:::
 
 #### Compare two independent groups
 
@@ -153,15 +173,37 @@ The 50 adults lost an average of 2.30 kg (mean change −2.30 kg, 95% CI −2.96
 
 #### Compare changes across three groups
 
-A **one-way analysis of variance** (ANOVA) tests whether all group means are equal. Here each adult contributes one change. Check independence, similar spread across groups and approximately normal **residuals**, the differences between observed changes and their group means.
+A **one-way analysis of variance** (ANOVA) tests whether all group means are equal. Each adult contributes one change. The adults should be independent and the groups should have similar spreads. A **residual** here is an adult’s change minus the mean change for their group. We expect the residuals in each group to be approximately normally distributed.
 
 ```{r}
 #| label: w4-anova
 #| collapse: true
-#| fig-alt: "Weight change residuals in each trial group follow the reference line fairly closely, with some departures near the ends."
+#| fig-alt: "Weight changes vary within all three groups. The middle halves have similar spreads and both education groups have lower medians than Control."
 trial |> group_by(group) |>
   summarise(adults = n(), average = mean(change), spread = sd(change))
+ggplot(trial, aes(group, change)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(fill = "#A6D8CE") +
+  labs(x = NULL, y = "Weight change over 12 weeks (kg)") +
+  theme_bw(base_size = 12)
+```
+
+Each group has 50 adults. The boxes have similar heights and the group SDs range from 2.03 to 2.32 kg. Check any isolated points against the data. Keep each adult’s baseline and week 12 measurements together.
+
+```{r}
+#| label: w4-fit
+#| collapse: true
 weight_fit <- aov(change ~ group, data = trial)
+```
+
+::: {.callout-note collapse="true" title="Optional — Check the ANOVA residuals with Q–Q plots"}
+
+A **quantile–quantile (Q–Q) plot** compares the ordered residuals with the values expected under a normal distribution. Look for points close to the line in each group.
+
+```{r}
+#| label: w4-anova-qq
+#| collapse: true
+#| fig-alt: "Weight change residuals in each trial group follow the reference line fairly closely, with small departures near the ends."
 trial$deviation <- residuals(weight_fit)
 ggplot(trial, aes(sample = deviation)) +
   stat_qq_line(colour = "#8D470D") +
@@ -171,7 +213,11 @@ ggplot(trial, aes(sample = deviation)) +
   theme_bw(base_size = 12)
 ```
 
-A **normal quantile plot** compares ordered residuals with values expected under normality. Look for points close to the line. Small departures at the ends are visible. Group SDs range from 2.03 to 2.32 kg.
+The points follow the lines fairly closely, with small departures at the ends.
+
+:::
+
+Use `summary()` to display the test result.
 
 ```{r}
 #| label: w4-f
@@ -181,7 +227,17 @@ summary(weight_fit)
 
 The F statistic compares variation between groups with variation within groups. Read the two `Df` entries (degrees of freedom) and `F value`. F(2, 147) = 19.65, p < 0.001. There is evidence that at least one mean differs. We will identify the differences in the worked example.
 
+**Pause here.** Save your script. If you start Session B in a new R session, run the preparation code and the code that creates `weight_fit` again. You will need the fitted model in the worked example.
+
 ### Session B — Examine associations
+
+::: {.callout-note collapse="true" title="Going further — Household surveys"}
+
+The course survey contains independent simulated records. A national survey may select areas first, then households within those areas. People in the same area form a **cluster** and may have similar measurements. **Weights** tell us how much each person contributes to a population estimate. **Strata** are groups from which samples are drawn separately.
+
+Check the survey’s analysis guide before applying these examples. Use the appropriate weights for the people and measurements included. Account for clustering and stratification when calculating standard errors and confidence intervals. The [NHANES guide](https://wwwn.cdc.gov/nchs/nhanes/tutorials/VarianceEstimation.aspx) illustrates why this matters.
+
+:::
 
 #### Compare two percentages
 
@@ -211,6 +267,22 @@ gap <- prop.test(cases, totals, correct = FALSE)
 ```
 
 The `TRUE` column counts cases. Each row total counts adults assessed. The difference was 22.3% (68/305) minus 11.7% (31/265), or 10.6 percentage points (95% CI 4.5 to 16.7). The classification uses different haemoglobin cut-offs for women and men.
+
+::: {.callout-note collapse="true" title="Going further — Prevalence ratios"}
+
+**Prevalence** is the proportion with a condition at a given time. Subtract the two percentages to find the gap in percentage points. Divide the two proportions to find the **prevalence ratio**. Use the unrounded counts and put the reference group in the denominator.
+
+```{r}
+#| label: w4-prevalence-ratio
+#| collapse: true
+prevalence <- cases / totals
+ratio <- prevalence["Female"] / prevalence["Male"]
+round(unname(ratio), 2)
+```
+
+Among those assessed, the prevalence of anaemia in women was 1.91 times that in men. The difference of 10.6 percentage points describes the same comparison on an absolute scale. The survey records a single visit, so it cannot tell us the risk of developing anaemia over time.
+
+:::
 
 #### Measure a linear association
 
@@ -275,7 +347,11 @@ Among 600 adults, each additional year of age was associated with 0.61 mmHg high
 plot(line, which = 1, id.n = 0)
 ```
 
-Check for a roughly horizontal band around zero with similar spread throughout. A curve suggests the line misses a pattern. A funnel suggests unequal variance. Also check residual normality and whether any single record strongly influences the fit.
+Check for a roughly horizontal band around zero with similar spread throughout. A curve suggests the line misses a pattern. A funnel suggests unequal variance. In this graph, a residual is the observed pressure minus the pressure predicted by the line.
+
+::: {.callout-note collapse="true" title="Optional — Regression Q–Q plot and Cook’s distance"}
+
+The Q–Q plot compares the ordered residuals with the pattern expected under a normal distribution. **Cook’s distance** tells us how much the fitted model would change if we left out one record. The first command finds the largest value.
 
 ```{r}
 #| label: w4-normal
@@ -285,7 +361,9 @@ max(cooks.distance(line))
 plot(line, which = 2, id.n = 0)
 ```
 
-The points track the diagonal reasonably well. **Cook’s distance** measures how much the fit changes when one record is omitted. The largest is about 0.021. Investigate unusually influential records before making exclusions.
+The points track the diagonal reasonably well. The largest Cook’s distance is about 0.021. Check influential records before deciding whether there is a reason to exclude them.
+
+:::
 
 #### Optional extension — Model a yes or no outcome
 
@@ -332,7 +410,7 @@ comparisons <- TukeyHSD(weight_fit)$group
 round(comparisons[, c("diff", "lwr", "upr")], 2)
 ```
 
-Read each row as first group minus second. The columns show the estimated difference and the lower and upper limits. Predict which interval crosses zero before plotting.
+Read each row as first group minus second. The columns show the estimated difference and the lower and upper limits. Predict which interval crosses zero before plotting. Here `as.data.frame()` turns the matrix of comparisons into a table that ggplot2 can use.
 
 ```{r}
 #| label: w4-intervals
@@ -441,19 +519,18 @@ Did mean haemoglobin change differ across trial groups? Check the distributions,
 ```{r}
 #| label: w4-hbcheck
 #| collapse: true
-#| fig-alt: "Haemoglobin changes cluster around zero in all three groups, with similar spreads and some departures at the tails."
+#| fig-alt: "All three groups have both positive and negative changes in haemoglobin. The middle halves overlap."
 blood <- trial |> mutate(hb_change = hb_endline - hb_baseline)
 blood |> group_by(group) |>
   summarise(adults = n(), average = mean(hb_change), spread = sd(hb_change))
-ggplot(blood, aes(sample = hb_change)) +
-  stat_qq_line(colour = "#8D470D") +
-  stat_qq(colour = "#126452") +
-  facet_wrap(~ group, nrow = 1) +
-  labs(x = "Expected normal quantiles", y = "Haemoglobin change (g/dL)") +
+ggplot(blood, aes(group, hb_change)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(fill = "#A6D8CE") +
+  labs(x = NULL, y = "Haemoglobin change (g/dL)") +
   theme_bw(base_size = 12)
 ```
 
-The points broadly follow the lines. Group SDs range from 0.58 to 0.73 g/dL. Each adult contributes one change.
+The boxes overlap and the groups have broadly similar spreads. Group SDs range from 0.58 to 0.73 g/dL. Each adult contributes one change.
 
 ```{r}
 #| label: w4-hbresult

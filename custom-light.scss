@@ -82,7 +82,18 @@ table {
 
 /* Keep the reference sheets compact when printed from a browser. */
 @media print {
+  html:has(.quick-reference), body:has(.quick-reference) {background: white !important;}
   body:has(.quick-reference) {
+    padding-top: 0 !important;
+    #quarto-content, main, .quick-reference, .quick-reference :is(td,th,p,code,pre), .subtitle {
+      color: #19252a !important; background: white !important;
+    }
+    main :is(h1,h2) {color: #145641 !important;}
+    .quick-reference th {background: #dceee7 !important;}
+    .quick-reference div.sourceCode {margin: 5pt 0; border: 1px solid #bccfc9;}
+    .quick-reference pre.sourceCode {padding: 5pt 7pt; margin: 0; line-height: 1.16;}
+    .quick-reference pre.sourceCode code span {color: #163e3a !important;}
+    .quick-reference .code-copy-button {display: none !important;}
     .quarto-title-breadcrumbs, .page-navigation, .nav-footer,
     #quarto-header, #quarto-sidebar, #quarto-margin-sidebar, footer { display: none !important; }
     #quarto-content, main.content { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }

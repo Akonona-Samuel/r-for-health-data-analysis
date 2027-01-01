@@ -17,7 +17,7 @@ How does blood pressure vary with age? How much did weight change over 12 weeks,
 
 ## Outline
 
-Start with [Week 0](00-setup.qmd) to install the software and check your files. Each of the six weeks then has two study sessions. Plan a separate sitting for each session. The final column shows what to keep from your work.
+Start with [Week 0](00-setup.qmd) to install the software and check your files. Allow **about 3 hours a week** for the two sessions and practice. Work at your own pace. You may want to spread Week 4 over two weeks. The final column shows what to keep from your work.
 
 ::: {.course-outline}
 
@@ -38,7 +38,7 @@ In Week 4, start with the differences you can see in a graph. Use the worked exa
 
 Keep your work in one RStudio project. Type the examples into a script, a file that stores your R commands. Predict what each command will do before you run it. Try each exercise before opening its solution. If your result differs, compare the rows you included and the units you used.
 
-The two mini-projects prepare you for the capstone, the final independent analysis. You can adapt an earlier question or choose a new one. You can practise checking code from an artificial intelligence (AI) tool without creating an account. The [handouts](handouts/index.qmd) provide short reference guides.
+The two mini-projects prepare you for the capstone, the final independent analysis. You can adapt an earlier question or choose a new one. You can practise checking code from an artificial intelligence (AI) tool without creating an account. The [handouts](handouts/index.qmd) include a [glossary](handouts/08-glossary.qmd), a guide to [resolving errors](handouts/09-getting-unstuck.qmd) and an [Excel exercise](handouts/10-excel-and-csv.qmd).
 
 ## Data
 

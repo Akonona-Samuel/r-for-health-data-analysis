@@ -1,0 +1,65 @@
+---
+title: "Import Excel data and save a CSV"
+subtitle: "Read one worksheet, check missing values and save a clean copy"
+toc: false
+engine: markdown
+---
+
+::: {.quick-reference}
+
+## 1. Find the worksheet
+
+[Download activity_practice.xlsx](../data/activity_practice.xlsx){download="activity_practice.xlsx"} and save it in your project’s `data` folder. It contains 12 records from the simulated survey. You can complete this exercise without installing Excel.
+
+An Excel workbook can hold several tables on separate tabs called **worksheets**. Use the packages from [Week 0](../00-setup.qmd). Run the blocks in order.
+
+```r
+library(readxl)
+library(dplyr)
+library(readr)
+path <- "data/activity_practice.xlsx"
+excel_sheets(path)
+```
+
+You should see `Guide` and `Activity`. The first sheet describes the columns. The second contains the observations.
+
+## 2. Import and check the data
+
+```r
+activity <- read_excel(path, sheet = "Activity")
+dim(activity)
+names(activity)
+sum(is.na(activity$activity_min_week))
+```
+
+Check for **12 rows and 5 columns**. The blank activity cell on the last row becomes `NA`. Two adults recorded zero minutes. Keep both zeros.
+
+## 3. Save a clean copy
+
+Keep the columns needed for a summary of weekly activity. Give the measurement a shorter name. Exclude only the row with missing activity from this particular summary.
+
+```r
+clean <- activity |>
+  select(id, age, minutes = activity_min_week) |>
+  filter(!is.na(minutes))
+nrow(clean)
+sum(clean$minutes == 0)
+write_csv(clean, "data/activity_clean.csv")
+```
+
+Expect 11 rows and two zeros. The CSV stores one table. It does not keep worksheet tabs or formatting. The original workbook stays intact. Running `write_csv()` again with the same filename replaces that CSV.
+
+## 4. Check the saved file
+
+```r
+saved <- read_csv("data/activity_clean.csv", show_col_types = FALSE)
+dim(saved)
+identical(names(clean), names(saved))
+identical(clean$minutes, saved$minutes)
+```
+
+Expect 11 rows, 3 columns and two `TRUE` results. The column names and the activity values should match the ones you saved.
+
+See the guides to [reading Excel files](https://readxl.tidyverse.org/reference/read_excel.html) and [writing CSV files](https://readr.tidyverse.org/reference/write_delim.html).
+
+:::

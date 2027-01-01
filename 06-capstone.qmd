@@ -21,6 +21,8 @@ By the end of this week, you should be able to do the following.
 
 ## Before you start
 
+Keep the [Glossary](handouts/08-glossary.qmd) open as you work.
+
 **Time.** Allow 90 minutes to check the analysis and 60 minutes to revise and present it. Allow more time if you are starting a new project.
 
 **Files.** Open your [Week 0 project](00-setup.qmd) and your [Week 5 draft](05-reproducible-reports-and-ai.qmd#exercise-5.5-prepare-your-capstone-draft). Keep the original. Save a working copy as `capstone.qmd` beside the `data` folder. If you need a starting point, use the [project template and marking rubric](handouts/07-capstone-rubric-and-template.qmd).
@@ -72,7 +74,7 @@ Write one question above each planned chart. For example, how widely did measure
 
 #### Read the report as a reviewer
 
-Start with the conclusion. Point to the table or chart that supports each claim. Check the sign of every difference, the group order and the denominator. Use the [rubric](handouts/07-capstone-rubric-and-template.qmd) to identify one specific revision. For example, replace “the percentage was higher” with both counts, both denominators and the difference in percentage points.
+Start with the conclusion. Point to the table or chart that supports each claim. For each difference, check which group you subtracted from which. For each percentage, identify the people you counted in the denominator. Use the [rubric](handouts/07-capstone-rubric-and-template.qmd) to identify one specific revision. For example, replace “the percentage was higher” with both counts, both denominators and the difference in percentage points.
 
 Add a short note explaining how you checked the code. If you used an artificial intelligence (AI) tool, state what it suggested, what you changed and how you verified the result. You can complete the project without AI. Keep credentials and confidential material out of your files.
 

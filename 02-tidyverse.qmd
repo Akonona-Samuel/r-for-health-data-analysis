@@ -14,6 +14,8 @@ By the end of this week, you should be able to do the following.
 
 ## Before you start
 
+Keep the [Glossary](handouts/08-glossary.qmd) open as you work. For practice with spreadsheets, see [Import Excel data and save a CSV](handouts/10-excel-and-csv.qmd).
+
 **Time.** Allow about 60 minutes for Session A and 75 minutes for Session B, including Mini-project 1. You can complete the project in a separate sitting.
 
 **Files.** Open your [Week 0 project](00-setup.qmd). Save a new script as `week-02.R` alongside the `.Rproj` file. Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in `data`. Keep the [data dictionary](data/data_dictionary.md) and [dplyr handout](handouts/03-dplyr-verbs.qmd) open.
@@ -101,7 +103,7 @@ measured <- survey |>
   )
 ```
 
-**Recoding** means turning values into new categories. In `case_when()`, each condition is followed by `~` and its label. The first matching rule wins. A BMI of exactly 25 reaches the third numerical rule. The first line reserves a missing text value, `NA_character_`, for an unknown BMI. Without it, the final `TRUE` would also catch missing values.
+**Recoding** means turning values into new categories. In `case_when()`, each condition is followed by `~` and its label. R checks the rules from top to bottom and uses the first one that matches. A BMI of exactly 25 is too high for the rule `bmi < 25`. It meets the next rule, `bmi < 30`, so R assigns “Overweight”. The first line reserves a missing text value, `NA_character_`, for an unknown BMI. Without it, the final `TRUE` would also catch missing values.
 
 ```{r}
 #| label: w2-round
@@ -174,7 +176,7 @@ health |>
   as.data.frame()
 ```
 
-`group_by()` tells R to work separately within each group. `summarise()` reduces each group to one row here. Inside it, `n()` counts all rows in the group. All systolic readings are present. The last two steps round the mean to one decimal place and show it in a standard data frame so that you can see the decimal. The mean is 129.3 mmHg for men and 124.3 mmHg for women.
+`group_by()` tells R to work separately within each group. `summarise()` reduces each group to one row here. Inside it, `n()` counts all rows in the group. All systolic readings are present. The `round()` function rounds each mean to one decimal place. A tibble may shorten numbers when it prints them. Here `as.data.frame()` switches to a standard data frame so you can see the decimal place. It leaves the values unchanged. The mean is 129.3 mmHg for men and 124.3 mmHg for women.
 
 `.groups = "drop"` removes the grouping after the calculation. `arrange()` sorts rows from low to high unless you wrap the sorting column in `desc()`.
 
@@ -254,7 +256,7 @@ measured |>
   as.data.frame()
 ```
 
-The five identifiers are 14, 142, 301, 396 and 571. Here `as.data.frame()` avoids the tibble’s abbreviated display. All five belong below the cut-off.
+The five identifiers are 14, 142, 301, 396 and 571. All five belong below the cut-off.
 
 :::
 

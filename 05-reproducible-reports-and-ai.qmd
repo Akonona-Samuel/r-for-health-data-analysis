@@ -21,6 +21,8 @@ By the end of this week, you should be able to do the following.
 
 ## Before you start
 
+Keep the [Glossary](handouts/08-glossary.qmd) open as you work. Try the checks in [Getting unstuck in R](handouts/09-getting-unstuck.qmd) before asking for coding help.
+
 **Time.** Allow 60 minutes for Session A, 75 minutes for Session B and 45 minutes to adapt the report to your project.
 
 **Files.** Open your [Week 0 project](00-setup.qmd). Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in `data`. You need RStudio, Quarto and the Week 0 packages, including `tidyverse`, `knitr` and `rmarkdown`. All exercises work without an artificial intelligence (AI) account, an access key or a subscription.
@@ -39,7 +41,7 @@ A **reproducible report** lets someone else run the same analysis from the sourc
 2. Open `report.qmd` in RStudio. Select **Source** to see the plain text and the code together. If you copied the template instead, choose **File → New File → Quarto Document** and replace all the sample text.
 3. Select **Render**. Open `report.html` and find the question, the sentence with three calculated numbers and the table. Make edits in `report.qmd`.
 
-The lines between the two sets of three dashes form the **YAML header**, which holds document settings. The indentation places `embed-resources: true` under `html`. This keeps the charts and styling inside the HTML file. Readers need the source and data to rerun the analysis.
+Look at the top of the source file. The two lines of three dashes enclose the document settings, called the **YAML header**. Keep the spaces before `embed-resources: true`. They tell Quarto that this setting belongs to `html`. This keeps the charts and styling inside the HTML file. Readers need the source and data to rerun the analysis.
 
 #### Read the source
 
@@ -90,7 +92,7 @@ groups <- assessed |> group_by(sex) |>
 groups
 ```
 
-The template passes `groups` to `knitr::kable()` to create a formatted table. The two colons select a function from a named package. Check that 305 + 265 gives 570 and 68 + 31 gives 99. Averaging the two percentages would give both groups equal weight despite their different sizes.
+The template passes `groups` to `knitr::kable()` to create a formatted table. In `knitr::kable()`, the name before `::` tells R which package contains the function. Check that 305 + 265 gives 570 and 68 + 31 gives 99. Averaging the two percentages would give both groups equal weight despite their different sizes.
 
 #### Add a figure to the report
 

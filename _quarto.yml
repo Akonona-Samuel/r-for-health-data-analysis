@@ -49,10 +49,14 @@ website:
           - handouts/05-which-test.qmd
           - handouts/06-quarto-report-template.qmd
           - handouts/07-capstone-rubric-and-template.qmd
+          - handouts/08-glossary.qmd
+          - handouts/09-getting-unstuck.qmd
+          - handouts/10-excel-and-csv.qmd
       - section: "Data"
         contents:
           - data/data_dictionary.md
   page-footer:
+    center: "[Report a problem](https://github.com/Akonona-Samuel/r-for-health-data-analysis/issues)"
     left: "Presented by Saive Research Consult · Instructor: Samuel Akonona"
     right: "Text CC BY 4.0 · Code MIT"
   page-navigation: true

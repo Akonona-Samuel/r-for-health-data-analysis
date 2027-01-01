@@ -15,6 +15,8 @@ By the end of this week, you should be able to do the following.
 
 ## Before you start
 
+Keep the [Glossary](handouts/08-glossary.qmd) open as you work. For help reading an error, see [Getting unstuck in R](handouts/09-getting-unstuck.qmd).
+
 **Time.** Allow 45 minutes for Session A and 60 minutes for Session B, including the exercises.
 
 **Files.** Open the project you created in [Week 0](00-setup.qmd). Check that [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} is in the `data` folder. Keep the [data dictionary](data/data_dictionary.md) to hand. You need only the functions supplied with R this week.
@@ -120,7 +122,7 @@ minutes >= 100
 minutes[minutes >= 100]
 ```
 
-The comparison produces one logical value for each person. Inside the brackets, it keeps the three values that meet the condition. Try changing `>= 100` to `> 108`. Predict whether 108 will remain.
+R checks each value in turn. It returns `TRUE` when the person reported at least 100 minutes and `FALSE` otherwise. The brackets keep the three values marked `TRUE`. Try changing `>= 100` to `> 108`. Predict whether 108 will remain.
 
 Save the script and attempt Exercises 1.1 and 1.2 before Session B.
 
@@ -161,7 +163,7 @@ str(checks)
 summary(survey$age)
 ```
 
-The structure shown by `str()` includes the column types. The abbreviation `int` means integer, a whole number. Although `id` contains integers, it is a label. Averaging it would tell us nothing about the adults.
+Use `str()` to see what kind of value each column contains. The abbreviation `int` means integer, a whole number. Although `id` contains integers, it is a label. Averaging it would tell us nothing about the adults.
 
 The dollar sign in `survey$age` extracts one column as a vector. The youngest adult was 21 and the oldest was 65. The median was 42 years. With 600 adults, R takes the mean of the two middle ages after sorting them. The lower and upper quartiles, labelled `1st Qu.` and `3rd Qu.`, mark the boundaries of the middle half of the ages.
 
