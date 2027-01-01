@@ -1,5 +1,178 @@
 ---
-title: "Capstone Rubric and Template"
+title: "Capstone rubric and project template"
+subtitle: "Week 6 reference for R for Health Data Analysis"
+toc: false
+engine: markdown
 ---
 
-*This handout is in development.*
+::: {.quick-reference}
+
+## Plan your report
+
+Use these prompts to review your Week 5 draft. If you need a new file, save `capstone.qmd` beside `data`. The template opens the trial file. Change the filename for the survey. Render once, then replace the prompts and example checks with your own work.
+
+<a id="download-capstone" class="btn btn-primary mb-2 d-print-none" download="capstone.qmd" hidden>Download capstone.qmd</a>
+
+::: {#capstone-source .d-print-none}
+
+<details>
+<summary>View or copy the Quarto source</summary>
+
+````text
+---
+title: "Replace with the title of your report"
+lang: en-GB
+format:
+  html:
+    embed-resources: true
+execute:
+  echo: false
+  message: false
+---
+
+## Question
+
+State your question. Explain why the comparison matters.
+
+```{r}
+#| label: prepare
+#| include: false
+library(tidyverse)
+# For the survey, change the filename to adult_survey.csv.
+records <- read_csv("data/diet_intervention.csv")
+# Add your cleaning steps here. Keep the original data.
+```
+
+## Data and method
+
+The original file contains `r nrow(records)` rows and
+`r n_distinct(records$id)` distinct adults.
+
+```{r}
+#| label: check-missing
+colSums(is.na(records))
+```
+
+Identify the file, observations, units, missing values and exclusions.
+Explain your method. Remove the raw check above after writing the summary.
+
+## Results
+
+```{r}
+#| label: results-table
+# Replace this file check with your own summary table.
+check <- records |> summarise(adults = n_distinct(id))
+knitr::kable(check, caption = "Adults in the original file")
+```
+
+Report the estimate and its units. Explain the denominator or comparison.
+
+```{r}
+#| label: chart-one
+#| fig-alt: "Replace with the main message of the first chart."
+# Add the first ggplot here.
+```
+
+Explain what the first chart shows.
+
+```{r}
+#| label: chart-two
+#| fig-alt: "Replace with the main message of the second chart."
+# Add the second ggplot here.
+```
+
+Explain what the second chart adds.
+
+```{r}
+#| label: chart-three
+#| fig-alt: "Replace with the main message of the third chart."
+# Add the third ggplot here.
+```
+
+Explain how the third chart helps answer the question.
+
+## Conclusion
+
+Give your answer, its uncertainty and one limitation.
+
+## Reproducing the analysis
+
+Describe an independent check and any AI assistance.
+List the packages, file locations and steps to render this report.
+Acknowledge the course data and any other sources.
+````
+
+</details>
+
+:::
+
+**Question.** Which adults, measurement, comparison and time period will I study?
+
+**Data and method.** What does a row represent? How many adults remain after exclusions? What calculation answers my question?
+
+**Results.** What will my table show? Give each chart a separate purpose.
+
+| Figure | Question the chart answers | Main finding and units |
+|:--|:--|:--|
+| 1 |  |  |
+| 2 |  |  |
+| 3 |  |  |
+
+**Conclusion.** What is my answer? What remains uncertain? Which limitation matters most?
+
+**Reproduction.** Can someone rerun the report from the source and CSV alone?
+
+## Mark your work
+
+Award one point for each numbered item you can locate in the report or verify in the source. Give zero for an item that is absent or incorrect. Record a score out of four in each row.
+
+| Area | Evidence for each point | Score |
+|:--|:--|:--|
+| Question | 1. Clear question. 2. Reason for asking. 3. Population and period. 4. Measurement and comparison or summary. | /4 |
+| Data | 1. File and row meaning. 2. Missing values. 3. Exclusions and reasons. 4. Final sample and group sizes where relevant. | /4 |
+| Analysis | 1. Suitable method. 2. Assumptions or data checks. 3. Correct calculation. 4. Labelled table with units or denominators. | /4 |
+| Figures | 1. Three distinct charts. 2. Titles, labels and units. 3. Alternative text for each chart. 4. Accurate interpretation of each. | /4 |
+| Report | 1. Answer with uncertainty and a limitation. 2. Independent check and any AI use documented. 3. Sources and rerun instructions. 4. Successful clean render. | /4 |
+
+**Total** ……… /20. **One revision before sharing** ………………………………………
+
+The presentation carries no marks. Keep the Quarto source, the CSV in `data` and the final HTML report. Open the HTML file once more to check all three figures.
+
+:::
+
+<script>
+(() => {
+  const code = document.querySelector("#capstone-source pre code");
+  const link = document.querySelector("#download-capstone");
+  if (code && link) {
+    link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(code.textContent);
+    link.hidden = false;
+  }
+})();
+</script>
+
+<style>
+#capstone-source summary {cursor: pointer; font-weight: 600; margin-bottom: .6rem;}
+#capstone-source pre {padding: .9rem; white-space: pre-wrap; overflow-wrap: anywhere;}
+#capstone-source pre code {white-space: inherit; overflow-wrap: inherit;}
+.quick-reference table:first-of-type tbody td {vertical-align: top;}
+#mark-your-work col:first-child {width: 18% !important;}
+#mark-your-work col:nth-child(2) {width: 70% !important;}
+#mark-your-work col:last-child {width: 12% !important;}
+#mark-your-work :is(td, th):last-child {text-align: right !important;}
+@media screen and (max-width: 575.98px) {
+  #mark-your-work col:first-child {width: 25% !important;}
+  #mark-your-work col:nth-child(2) {width: 56% !important;}
+  #mark-your-work col:last-child {width: 19% !important;}
+}
+@media print {
+  html, body, #quarto-content, main, .quick-reference {background: white !important;}
+  body {padding-top: 0 !important;}
+  main, main :is(p, table, td, th, code, .subtitle) {color: #19252A !important; background-color: white !important;}
+  main :is(h1,h2) {color: #145641 !important;}
+  main .quick-reference th {background-color: #DCEEE7 !important;}
+  main .quick-reference :is(td,th) {padding: 5pt 4pt !important;}
+  #capstone-source, #download-capstone {display: none !important;}
+  .quick-reference table:first-of-type tbody td {height: 24pt;}
+}
+</style>

@@ -7,11 +7,6 @@ subtitle: "A free six-week self-study course for beginners"
 
 How does blood pressure vary with age? How much did weight change over 12 weeks, and did the change differ between groups? You will use R to investigate questions like these with two simulated health datasets. You need basic computer skills and no previous experience of programming.
 
-::: {.callout-note}
-## Course in development
-The setup guide, both datasets and Weeks 1 to 5 are available. Week 6 is in preparation.
-:::
-
 ## What you will learn
 
 - Import a data file, check its contents and identify missing measurements.

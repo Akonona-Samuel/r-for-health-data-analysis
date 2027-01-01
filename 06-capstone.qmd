@@ -1,41 +1,294 @@
 ---
 title: "Week 6 — Capstone project"
-subtitle: "Plan, analyse and present a small data project."
+subtitle: "Turn your draft into a reproducible report and explain what the evidence supports."
+lightbox: true
+format:
+  html:
+    fig-width: 7
+    fig-height: 3.5
+    fig-dpi: 150
 ---
 
-::: {.callout-note}
-## Status
-This lesson is in development.
-:::
+## Learning objectives
 
-## Learning Objectives
+By the end of this week, you should be able to do the following.
 
-*To be written.*
+- Specify a question, the adults it concerns and the quantity you want to estimate.
+- Account for exclusions and check a calculation independently.
+- Use one table and three figures to answer different parts of the question.
+- Interpret the estimate, explain its uncertainty and identify a limitation.
+- Reproduce the report in a clean folder and assess it against a marking rubric.
 
-## Before You Start
+## Before you start
 
-*Packages, data and estimated time.*
+**Time.** Allow 90 minutes to check the analysis and 60 minutes to revise and present it. Allow more time if you are starting a new project.
+
+**Files.** Open your [Week 0 project](00-setup.qmd) and your [Week 5 draft](05-reproducible-reports-and-ai.qmd#exercise-5.5-prepare-your-capstone-draft). Keep the original. Save a working copy as `capstone.qmd` beside the `data` folder. If you need a starting point, use the [project template and marking rubric](handouts/07-capstone-rubric-and-template.qmd).
+
+**Data and packages.** The worked example uses [diet_intervention.csv](data/diet_intervention.csv){download="diet_intervention.csv"}. You may use [adult_survey.csv](data/adult_survey.csv){download="adult_survey.csv"} for your own report. Use the [data dictionary](data/data_dictionary.md) and the existing installation of R, RStudio, Quarto, `tidyverse`, `knitr` and `rmarkdown`.
+
+**Your final project.** Produce a short report with a title, a question, a description of the sample, a method, a table and three figures. End with a conclusion, a limitation, a note on your checks and a list of sources.
 
 ## Lesson
 
-*To be written.*
+### Session A — Review the analysis
 
-## Worked Example
+#### Choose a question you can answer
 
-*To be written.*
+Imagine a reader asks, “Did the extra visits help?” A rise in one group tells you what happened to that group. To assess the extra visits, you need to know what happened to adults who received the same education without those visits.
+
+Keep the question in your draft if it is clear. Otherwise, choose one of these starting points. Decide on the comparison before looking at the results.
+
+| Research question | First check |
+|:--|:--|
+| How does weekly activity vary by education level in the survey? | Count missing values and keep genuine zeros. Compare medians and the spread of the values. |
+| How does systolic blood pressure vary with age in the survey? | Plot the two measurements. Does a straight line describe the pattern reasonably well? |
+| How much did weight change in the control group over 12 weeks? | Match each adult’s two measurements. Use week 12 minus baseline. |
+| Did mean haemoglobin change differ between the two education groups? | Calculate one change per adult, then compare the two groups. |
+
+A descriptive question can be answered with counts, percentages or summaries. If you use a statistical test, explain why it fits, check its assumptions and report an estimate with a confidence interval. Revisit [Week 4](04-inference.qmd) for the method you need.
+
+#### Check who contributes to each result
+
+Run the lesson code in a separate script, `week-06.R`. Begin with the complete file. Count rows, distinct adults and missing measurements before selecting a group.
+
+```{r}
+#| label: w6-import
+#| collapse: true
+library(tidyverse)
+trial <- read_csv("data/diet_intervention.csv")
+trial |> summarise(rows = n(), adults = n_distinct(id))
+trial |> count(arm)
+colSums(is.na(trial))
+```
+
+There are 150 rows, 150 distinct adults and 50 adults per group. The function `is.na()` flags missing entries. The function `colSums()` counts those flags in each column. Here, every column returns zero. If you use the survey, count missing values in the columns needed for your question. A missing weight need not exclude an adult from an analysis of blood pressure.
+
+#### Give each figure a job
+
+Write one question above each planned chart. For example, how widely did measurements vary, how many adults had a rise, and how precise is the group comparison? If two charts give the same answer, replace one. Use [Week 3](03-ggplot2.qmd) to check axis labels, units and scales. Add alternative text and one sentence interpreting each figure.
+
+### Session B — Revise and present the report
+
+#### Read the report as a reviewer
+
+Start with the conclusion. Point to the table or chart that supports each claim. Check the sign of every difference, the group order and the denominator. Use the [rubric](handouts/07-capstone-rubric-and-template.qmd) to identify one specific revision. For example, replace “the percentage was higher” with both counts, both denominators and the difference in percentage points.
+
+Add a short note explaining how you checked the code. If you used an artificial intelligence (AI) tool, state what it suggested, what you changed and how you verified the result. You can complete the project without AI. Keep credentials and confidential material out of your files.
+
+#### Reproduce the result
+
+Make a new folder outside your course project. Copy only `capstone.qmd` and the required CSV in a subfolder called `data`. Restart R, open the copied document and select **Render** without running anything in the Console first. Compare the new HTML report with the draft. Check the sample size, one estimate and all three figures.
+
+Keep the source, the CSV and the final HTML file together. With `embed-resources: true` as in the template, the figures travel with the HTML file. Add a short instruction explaining which packages to install and how to render the source.
+
+#### Rehearse an eight-minute presentation
+
+The presentation is optional. Use one minute for the question, two for the sample and method, three for the figures, one for uncertainty and one for your conclusion. Practise answering “Who was left out?” and “What would change your conclusion?” You can record yourself or ask a colleague to read the report and summarise the main finding.
+
+## Worked example
+
+### What did regular follow-up add?
+
+Both education groups received the same initial guidance. We want to estimate how much more or less haemoglobin changed over 12 weeks with regular follow-up. The control group received no education, so it cannot isolate the additional contribution of follow-up.
+
+```{r}
+#| label: w6-prepare
+#| collapse: true
+study <- trial |>
+  filter(arm != "Control") |>
+  mutate(group = if_else(arm == "Dietary education",
+                         "Education only", "With follow-up"),
+         change = hb_endline - hb_baseline)
+study |> select(hb_baseline, hb_endline, change) |> head(2)
+```
+
+For the first adult, 13.3 − 12.7 = 0.6 grams per decilitre (g/dL). The second adult’s result fell by 0.5 g/dL. Check both signs before summarising.
+
+```{r}
+#| label: w6-table
+#| collapse: true
+means <- study |>
+  group_by(group) |>
+  summarise(adults = n(), start = mean(hb_baseline),
+            end = mean(hb_endline), change = mean(change))
+knitr::kable(means, digits = 2,
+             col.names = c("Group", "Adults", "Start", "Week 12", "Change"),
+             caption = "Mean haemoglobin and mean change (g/dL)")
+```
+
+Mean haemoglobin rose by 0.04 g/dL with education alone and by 0.16 g/dL with follow-up. The table rounds values for display. Keep full precision in the analysis.
+
+### Figure 1 — How much did individual changes vary?
+
+```{r}
+#| label: w6-spread
+#| collapse: true
+#| fig-alt: "The boxes overlap. Both groups include rises and falls. One change in the education-only group is unusually low at minus 1.6 g/dL."
+ggplot(study, aes(group, change)) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  geom_boxplot(fill = "#A6D8CE") +
+  labs(title = "Individual changes over 12 weeks",
+       x = NULL, y = "Haemoglobin change (g/dL)") +
+  theme_bw(base_size = 12)
+```
+
+The dashed line marks zero change. Each box covers the middle half of the changes in its group. The boxes overlap and both groups include rises and falls. Check the isolated point against the source before considering any exclusion. A point beyond a boxplot whisker is not evidence of a recording error on its own.
+
+**Rehearsal question.** “If the mean rose, did everyone’s result rise?” Point to the changes below zero. Use the next chart to give an exact count.
+
+### Figure 2 — How many adults had a rise?
+
+```{r}
+#| label: w6-direction
+#| collapse: true
+#| fig-alt: "Of 50 adults per group, 24 had a rise with education alone and 29 with follow-up. Two and five respectively had unchanged values."
+directions <- study |>
+  mutate(result = case_when(change < 0 ~ "Fell",
+                            change > 0 ~ "Rose",
+                            change == 0 ~ "Unchanged")) |>
+  count(group, result)
+ggplot(directions, aes(result, n)) +
+  geom_col(fill = "#146658", width = 0.65) +
+  geom_text(aes(label = n), vjust = -0.4) +
+  facet_wrap(~ group) +
+  expand_limits(y = 33) +
+  labs(title = "Direction of haemoglobin change",
+       x = NULL, y = "Adults") +
+  theme_bw(base_size = 11)
+```
+
+Haemoglobin rose in 29 of 50 adults with follow-up and 24 of 50 with education alone. A small rise counts as much as a large one here. To compare the size of the changes, return to the measurements.
+
+### Figure 3 — How precise is the difference?
+
+The visits are paired within each adult. The changes come from independent adults in two randomly assigned groups. With 50 changes per group, broadly similar shapes and no severe skew apparent in Figure 1, use Welch’s two-sample t-test. It allows unequal variances. The null hypothesis is that the two mean changes are equal.
+
+```{r}
+#| label: w6-compare
+#| collapse: true
+extra <- study |> filter(group == "With follow-up")
+alone <- study |> filter(group == "Education only")
+test <- t.test(extra$change, alone$change)
+gap <- data.frame(
+  estimate = mean(extra$change) - mean(alone$change),
+  lower = test$conf.int[1], upper = test$conf.int[2]
+)
+round(gap, 3)
+round(test$p.value, 3)
+```
+
+```{r}
+#| label: w6-precision
+#| collapse: true
+#| fig-height: 2.4
+#| fig-alt: "The estimated difference is plus 0.12 g/dL. The 95% confidence interval extends from minus 0.12 to plus 0.35 and crosses zero."
+ggplot(gap, aes(x = estimate, y = 1)) +
+  geom_vline(xintercept = 0, linetype = "dashed") +
+  geom_segment(aes(x = lower, xend = upper, yend = 1),
+               linewidth = 1, colour = "#146658") +
+  geom_point(size = 3, colour = "#153F42") +
+  scale_y_continuous(breaks = NULL) +
+  labs(title = "Follow-up minus education alone",
+       subtitle = "Mean difference and 95% confidence interval",
+       x = "Difference in mean change (g/dL)", y = NULL) +
+  theme_bw(base_size = 12)
+```
+
+The dot marks the estimated difference. The horizontal line shows its 95% confidence interval. The dashed line marks equal mean changes.
+
+**Conclusion.** The mean rise was 0.12 g/dL greater with follow-up (95% confidence interval −0.12 to +0.35 g/dL, p = 0.327). The interval is compatible with a smaller rise, no difference or a larger rise. The added benefit remains uncertain. These simulated measurements cover only 12 weeks and cannot tell us whether the pattern would persist.
+
+**Code check.** We checked two changes by hand. Subtracting the displayed mean changes gives 0.16 − 0.04 = 0.12 g/dL, consistent with the estimate from R. Exercise 6.3 gives a second way to verify the calculation.
 
 ## Exercises
 
-*Exercises are numbered and each has a collapsible solution.*
+### Exercise 6.1 — Account for the sample
 
-## Common Errors and Fixes
+A reader asks why the table includes only 100 of the 150 adults. Write a one-sentence answer that distinguishes exclusions from missing measurements.
 
-*To be written.*
+::: {.callout-tip collapse="true" title="Solution"}
 
-## Key Points
+The comparison included all 100 adults in the two education groups with complete measurements and excluded 50 controls because they received no initial education.
 
-*To be written.*
+:::
 
-## Further Reading
+### Exercise 6.2 — Check the unusual value
 
-*Open-access links only.*
+Find the most negative change and check its direction against the two measurements. Should you remove the row?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w6-low
+#| collapse: true
+study |>
+  arrange(change) |>
+  select(group, hb_baseline, hb_endline, change) |>
+  head(1)
+```
+
+The measurement fell from 14.2 to 12.6 g/dL, a change of −1.6 g/dL. Retain the row. The subtraction is correct and there is no documented error.
+
+:::
+
+### Exercise 6.3 — Verify the difference another way
+
+Subtract the two group means at each visit, putting follow-up first. How does the difference change between visits?
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+```{r}
+#| label: w6-check
+#| collapse: true
+before <- mean(extra$hb_baseline) - mean(alone$hb_baseline)
+after <- mean(extra$hb_endline) - mean(alone$hb_endline)
+round(c(before = before, after = after, change = after - before), 3)
+```
+
+The difference moved from −0.078 to +0.038 g/dL. Subtracting the first from the second gives +0.116 g/dL. Both calculations use the same adults at both visits.
+
+:::
+
+### Exercise 6.4 — Correct a conclusion
+
+A draft says, “The p-value proves that regular follow-up made no difference.” Rewrite the sentence using the interval.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+The 95% confidence interval for the difference in mean changes ranges from 0.12 g/dL lower to 0.35 g/dL higher with follow-up. The study leaves the direction uncertain.
+
+:::
+
+### Exercise 6.5 — Finish your own report
+
+Score your draft using the handout. Choose one missed point, revise the report and render it again. Record the change and your final score. If you already meet every criterion, verify one calculation another way.
+
+::: {.callout-tip collapse="true" title="Solution"}
+
+An example review note reads, “My table did not give the group sizes. I added the counts, then checked that each panel totalled 50. I can now award the point for group sizes.” Your note should identify the evidence for your own revision.
+
+:::
+
+## Common errors and fixes
+
+| What happened | What to check |
+|:--|:--|
+| The estimate has the opposite sign. | Check the order of the visits and the order of the groups separately. |
+| A chart omits unchanged values. | Include a category for zero and reconcile each total with the table. |
+| The table and text disagree. | Use the same rows and calculate with unrounded values. |
+| A new folder fails to render. | Check the relative path, package calls and order of chunks. Create every object in the source. |
+
+## Key points
+
+- Decide which comparison answers the question before calculating results.
+- Account for excluded adults and missing measurements separately.
+- Explain what each figure adds to the table.
+- Report the size and uncertainty of the estimate. Correlation does not establish causation.
+- Keep a report that another reader can reproduce from the source and data.
+
+## Further reading
+
+- [Communication in R for Data Science](https://r4ds.hadley.nz/communication.html) covers labels, annotations and chart design.
+- [Quarto in R for Data Science](https://r4ds.hadley.nz/quarto.html) explains how to combine the analysis and narrative.
+- [R documentation for t.test](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/t.test.html) explains paired and two-sample comparisons.
