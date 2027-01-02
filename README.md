@@ -23,6 +23,14 @@ quarto render
 
 Every lesson is rendered, and therefore tested, by the automated build on each push.
 
+## The course reader
+
+The homepage opens the setup guide or resumes the last section in this browser. Learners mark sections complete themselves. Progress, reading position and the whole-week preference use local storage. Reset progress on the home page to clear the saved work markers. Answers to the short checks stay on the page. No account or tracking service is needed.
+
+The source lessons remain complete Quarto pages. The reader groups existing heading IDs into sections. When changing a heading, update its anchor in `course/content.js` and any related checks in `course/checks.js`. Keep the glossary in sync with handout 8. The Week 1 to 6 hints are keyed by exercise number. `course/reader.js` controls the navigation and `course/style.css` styles the reader. The home illustration uses the simulated survey's age and systolic pressure values.
+
+Run `quarto preview` to test search and browser storage on a local server. Check section links, progress, the two reading modes and printable handouts before publishing.
+
 ## Licence
 
 - Code: [MIT Licence](LICENSE)

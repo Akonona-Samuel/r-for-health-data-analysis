@@ -8,18 +8,26 @@ project:
   resources:
     - data/*.csv
     - data/generate_data.R
+    - course/*.js
+    - course/*.svg
 
 website:
   title: "R for Health Data Analysis"
   site-url: https://akonona-samuel.github.io/r-for-health-data-analysis
   description: "A free six-week self-study course for beginners: R, the tidyverse, ggplot2, statistical inference and reproducible reports with health data."
   repo-url: https://github.com/Akonona-Samuel/r-for-health-data-analysis
+  search:
+    location: navbar
+    type: overlay
   navbar:
+    pinned: true
     left:
       - text: "Course"
         href: index.qmd
       - text: "Handouts"
         href: handouts/index.qmd
+      - text: "Data"
+        href: data/data_dictionary.md
     right:
       - text: "Portfolio"
         href: https://akonona-samuel.github.io/Akonona-Samuel/
@@ -27,7 +35,7 @@ website:
         href: https://github.com/Akonona-Samuel/r-for-health-data-analysis
   sidebar:
     style: docked
-    search: true
+    search: false
     contents:
       - index.qmd
       - section: "Lessons"
@@ -66,6 +74,8 @@ format:
     theme:
       light: [flatly, custom-light.scss]
       dark: [darkly, custom-dark.scss]
+    css: course/style.css
+    include-after-body: course/reader.html
     toc: true
     toc-title: "On This Page"
     smooth-scroll: true

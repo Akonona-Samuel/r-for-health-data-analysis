@@ -1,23 +1,33 @@
 ---
-title: "R for Health Data Analysis"
-subtitle: "A free six-week self-study course for beginners"
+pagetitle: "R for Health Data Analysis"
+sidebar: false
+toc: false
+page-navigation: false
 ---
 
-[Presented by Saive Research Consult. Taught by Samuel Akonona.]{.meta}
+:::: {.welcome}
+::: {.intro-copy}
+[Free self-study course]{.eyebrow}
 
-How does blood pressure vary with age? How much did weight change over 12 weeks, and did the change differ between groups? You will use R to investigate questions like these with two simulated health datasets. You need basic computer skills and no previous experience of programming.
+<h1>R for Health <span class="accent">Data Analysis</span></h1>
 
-## What you will learn
+Learn to clean, visualise and interpret health data in R. Work with two simulated datasets and build a report that others can reproduce.
 
-- Import a data file, check its contents and identify missing measurements.
-- Clean data and summarise results for different groups.
-- Choose a chart for a question and explain what the chart shows.
-- Compare groups and describe relationships, including uncertainty in the results.
-- Write a report that someone else can reproduce by running your code.
+```{=html}
+<div class="facts"><span><i class="bi bi-bar-chart" aria-hidden="true"></i> Beginner</span><span><i class="bi bi-calendar3" aria-hidden="true"></i> 6 weeks</span><span><i class="bi bi-clock" aria-hidden="true"></i> About 3 hours a week</span></div>
+```
 
-## Outline
+[Start learning [→]{.next-arrow}](00-setup.qmd){.start-course} [View outline](#outline){.view-outline}
+:::
 
-Start with [Week 0](00-setup.qmd) to install the software and check your files. Allow **about 3 hours a week** for the two sessions and practice. Work at your own pace. You may want to spread Week 4 over two weeks. The final column shows what to keep from your work.
+<img class="hero-art" src="course/analysis.svg" width="552" height="410" alt="Systolic pressure plotted against age for the 600 adults in the simulated survey. The fitted line slopes upwards.">
+::::
+
+::::: {.home-grid}
+:::: {.pathway}
+## Course outline {#outline}
+
+Start with the setup guide. You need basic computer skills and no previous programming experience. Allow extra time for Week 4 if the methods are new to you.
 
 ::: {.course-outline}
 
@@ -32,7 +42,43 @@ Start with [Week 0](00-setup.qmd) to install the software and check your files. 
 
 :::
 
-In Week 4, start with the differences you can see in a graph. Use the worked examples to choose a test for your question. A short extension introduces logistic regression for outcomes with two possible values. You only need to apply the method that fits your project.
+
+::: {.path-note}
+In Week 4, start with the differences you can see in a graph. Use the worked examples to choose a test. The optional extension introduces logistic regression for outcomes with two possible values.
+:::
+::::
+
+:::: {.tools-column}
+::: {#progress-overview}
+:::
+
+::: {.home-links}
+## Course resources
+
+- [Handouts](handouts/index.qmd)
+- [Data dictionary and files](data/data_dictionary.md)
+- [Glossary](handouts/08-glossary.qmd)
+- [Getting unstuck in R](handouts/09-getting-unstuck.qmd)
+:::
+
+::: {.author-card}
+[Course instructor]{.eyebrow}
+
+**Samuel Akonona**  
+Saive Research Consult
+:::
+::::
+:::::
+
+## What you will learn
+
+How does blood pressure vary with age? How much did weight change over 12 weeks, and did the change differ between groups? You will use R to investigate questions like these.
+
+- Import a data file, check its contents and identify missing measurements.
+- Clean data and summarise results for different groups.
+- Choose a chart for a question and explain what the chart shows.
+- Compare groups and describe relationships, including uncertainty in the results.
+- Write a report that someone else can reproduce by running your code.
 
 ## How to use this course
 
