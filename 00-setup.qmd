@@ -17,15 +17,17 @@ For unfamiliar terms, see the [Glossary](handouts/08-glossary.qmd). If a command
 
 To check an existing installation, enter `R.version.string` in the RStudio Console. If you created a project in Posit Cloud, skip the desktop installation and start at [Find your way around RStudio](#rstudio-panes).
 
-1. Download R from the Comprehensive R Archive Network (CRAN). Choose the instructions for your computer below.
-2. Install the free, open-source version of [RStudio Desktop](https://docs.posit.co/ide/user/download.html) for your operating system.
-3. Open RStudio. Find the **Console**, the pane where R displays results. When you see the `>` prompt, R is ready for a command.
+Find your computer in the table. Install **R** from the Comprehensive R Archive Network (CRAN) first. Then use the last column to open Posit’s download page and choose the free **RStudio Desktop** installer for your operating system.
 
-| Computer | How to install R |
-|:--|:--|
-| Windows | Download the current [Windows installer](https://cran.r-project.org/bin/windows/base/). Open it and follow the prompts. |
-| Mac | In the Apple menu, select **About This Mac**. Choose the [macOS installer](https://cran.r-project.org/bin/macosx/) for your chip and macOS version. Open the downloaded package. |
-| Linux | Select your distribution on the [Linux page](https://cran.r-project.org/bin/linux/) and follow its installation instructions. |
+| Computer | 1. Install R | 2. Install RStudio Desktop |
+|:--|:--|:--|
+| Windows | Open the [R installer](https://cran.r-project.org/bin/windows/base/) and follow the prompts. | Download and run the [RStudio Windows installer](https://docs.posit.co/ide/user/download.html) (`.exe`). |
+| Mac | Choose the [R package](https://cran.r-project.org/bin/macosx/) for your chip and macOS version. Open it to install R. | Open the [RStudio Mac download](https://docs.posit.co/ide/user/download.html) (`.dmg`) and drag RStudio into Applications. |
+| Linux | Follow the [R instructions](https://cran.r-project.org/bin/linux/) for your distribution. | Select the [RStudio Linux package](https://docs.posit.co/ide/user/download.html) for your distribution and install it with your package manager. |
+
+On a Mac, select **Apple menu → About This Mac** to check your chip and macOS version.
+
+Open RStudio and find the **Console**, the pane where R displays results. When you see the `>` prompt, R is ready for a command.
 
 ### Find your way around RStudio {#rstudio-panes}
 

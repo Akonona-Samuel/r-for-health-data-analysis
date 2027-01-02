@@ -29,6 +29,8 @@
  #quarto-header .quarto-navbar-tools{color:#fff;margin:0;order:4}
  #quarto-header .quarto-color-scheme-toggle{color:white;opacity:1}
  #quarto-header #quarto-search{order:3;margin:0;width:auto;display:flex!important;align-items:center}
+ #quarto-header .navbar-collapse #quarto-search{order:0;margin:0 12px 0 auto}
+ #quarto-header #quarto-search + .navbar-nav.ms-auto{margin-left:0!important}
  #quarto-header #quarto-search .aa-DetachedSearchButton{background:#ffffff0f;color:#fff;border:1px solid #ffffff57;border-radius:9px;display:flex;gap:9px;align-items:center;padding:0 12px;height:36px;width:auto}
  #quarto-search .aa-DetachedSearchButton::after{content:'Search course';font-size:13px;white-space:nowrap;font-weight:500}
  #quarto-search .aa-DetachedSearchButtonIcon{color:inherit}

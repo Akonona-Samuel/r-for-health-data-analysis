@@ -58,7 +58,35 @@ function refresh(){
   node.textContent=n===total?'Complete':n?n+' / '+total:'';
  }
 }
+function headerNavigation(){
+ // Quarto groups all pages under the same sidebar, including the handouts.
+ const menu=document.querySelector('#quarto-header .navbar-collapse');
+ if(!menu)return;
+ const section=home||week>=0?'course':file===links.data[1].split('/').pop()?'data':'handouts';
+ for(const a of all('.nav-link',menu)){
+  const path=a.getAttribute('href')||'';
+  const tab=path.includes('handouts/')?'handouts':path.includes('data/')?'data':
+   path.endsWith('index.html')?'course':'';
+  const current=tab===section;
+  a.classList.toggle('active',current);
+  if(current)a.setAttribute('aria-current',home||file==='index.html'||section==='data'?'page':'location');
+  else a.removeAttribute('aria-current');
+ }
+ // Keep the search control outside the collapsed menu on small screens.
+ const search=document.getElementById('quarto-search'),right=menu.querySelector('.navbar-nav.ms-auto');
+ if(!search||!right)return;
+ const position=document.createComment('Search on narrow screens');
+ search.before(position);
+ const wide=matchMedia('(min-width: 992px)');
+ function placeSearch(){
+  if(wide.matches)right.before(search);
+  else position.after(search);
+ }
+ wide.addEventListener('change',placeSearch);
+ placeSearch();
+}
 function decorate(){
+ headerNavigation();
  const brand=document.querySelector('.navbar-brand');
  if(brand)brand.prepend(icon('book'));
  document.querySelector('.navbar a[href*="github.com/"]')?.setAttribute('aria-label','GitHub repository');
